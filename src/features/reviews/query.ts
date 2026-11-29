@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { PrismaClient } from "@/generated/prisma/client";
 import type { AccountContext } from "../account-lifecycle/repository";
 import { withPrivateContext } from "../../lib/db/private-context";
@@ -7,6 +8,10 @@ type PublicDatabase = Pick<PrismaClient, "review">;
 type PrivateDatabase = Pick<PrismaClient, "$transaction">;
 
 export interface PrivateIdentity extends AccountContext { isModerator: boolean }
+
+export function reviewRevision({ id, updatedAt, rating, body }: { id: string; updatedAt: Date; rating: number; body: string }) {
+    return createHash("sha256").update(JSON.stringify([id, updatedAt, rating, body])).digest("hex");
+}
 
 export function listApprovedReviews(db: PublicDatabase, studySpaceId: string) {
     return db.review.findMany({
@@ -125,7 +130,7 @@ export function listModerationQueue(db: PrivateDatabase, identity: PrivateIdenti
             tx.review.findMany({
                 where: { status: "APPROVED" },
                 select: {
-                    id: true, rating: true, body: true, publishedAt: true,
+                    id: true, rating: true, body: true, publishedAt: true, updatedAt: true,
                     studySpace: { select: { name: true, slug: true } },
                 },
                 orderBy: [{ publishedAt: "desc" }, { id: "asc" }],
@@ -151,6 +156,7 @@ export function moderateReview(
     identity: PrivateIdentity,
     reviewId: string,
     decision: "approve" | "reject" | "hide",
+    revision: string,
 ) {
     return withPrivateContext(db, identity, identity.isModerator, async (tx) => {
         if (!identity.isModerator) return false;
@@ -159,9 +165,16 @@ export function moderateReview(
             : decision === "reject"
                 ? { from: "PENDING" as const, to: "REJECTED" as const, action: "REVIEW_REJECTED" as const, publishedAt: null }
                 : { from: "APPROVED" as const, to: "HIDDEN" as const, action: "REVIEW_HIDDEN" as const, publishedAt: null };
+        const review = await tx.review.findUnique({
+            where: { id: reviewId, status: transition.from },
+            select: { id: true, updatedAt: true, rating: true, body: true },
+        });
+        if (!review || reviewRevision(review) !== revision) return false;
+
+        // Match the content as well as the timestamp, which has millisecond precision.
         const updated = await tx.review.updateMany({
             where: {
-                id: reviewId,
+                ...review,
                 status: transition.from,
                 ...(decision === "approve" ? { ownerAccountId: { not: null } } : {}),
             },

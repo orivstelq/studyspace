@@ -16,6 +16,7 @@ import {
     listApprovedReviews,
     listModerationQueue,
     moderateReview,
+    reviewRevision,
     saveOwnReview,
     submitContentReport,
     withdrawOwnReview,
@@ -33,6 +34,7 @@ describe("account lifecycle database foundation", () => {
     const saved = testClient("FAVORITES_DATABASE_URL");
     const discovery = testClient("DATABASE_URL");
     const fixturePrefix = `lifecycle-${randomUUID()}`;
+    const revision = async (id: string) => reviewRevision(await admin.review.findUniqueOrThrow({ where: { id } }));
 
     afterAll(async () => {
         try {
@@ -141,14 +143,14 @@ describe("account lifecycle database foundation", () => {
         const hidden = (await saveOwnReview(saved, context(owner), hiddenSpace.slug, 3, "A hidden review retained while its report remains open."))!;
         const unheldHidden = (await saveOwnReview(saved, context(owner), unheldHiddenSpace.slug, 3, "A hidden review without evidence should be removed."))!;
         const held = (await saveOwnReview(saved, context(owner), heldSpace.slug, 4, "A pending review retained by a finite approved evidence hold."))!;
-        expect(await moderateReview(saved, moderatorIdentity, approved.id, "approve")).toBe(true);
-        expect(await moderateReview(saved, moderatorIdentity, rejected.id, "reject")).toBe(true);
+        expect(await moderateReview(saved, moderatorIdentity, approved.id, "approve", await revision(approved.id))).toBe(true);
+        expect(await moderateReview(saved, moderatorIdentity, rejected.id, "reject", await revision(rejected.id))).toBe(true);
         expect(await withdrawOwnReview(saved, context(owner), withdrawnSpace.slug)).toBe(true);
-        expect(await moderateReview(saved, moderatorIdentity, hidden.id, "approve")).toBe(true);
+        expect(await moderateReview(saved, moderatorIdentity, hidden.id, "approve", await revision(hidden.id))).toBe(true);
         expect(await submitContentReport(saved, context(stranger), { type: "REVIEW", reviewId: hidden.id }, "INAPPROPRIATE", null)).toBe(true);
-        expect(await moderateReview(saved, moderatorIdentity, hidden.id, "hide")).toBe(true);
-        expect(await moderateReview(saved, moderatorIdentity, unheldHidden.id, "approve")).toBe(true);
-        expect(await moderateReview(saved, moderatorIdentity, unheldHidden.id, "hide")).toBe(true);
+        expect(await moderateReview(saved, moderatorIdentity, hidden.id, "hide", await revision(hidden.id))).toBe(true);
+        expect(await moderateReview(saved, moderatorIdentity, unheldHidden.id, "approve", await revision(unheldHidden.id))).toBe(true);
+        expect(await moderateReview(saved, moderatorIdentity, unheldHidden.id, "hide", await revision(unheldHidden.id))).toBe(true);
         await admin.retentionHold.create({ data: {
             reviewId: held.id,
             caseReference: "integration-case",
@@ -218,7 +220,7 @@ describe("account lifecycle database foundation", () => {
         expect(await admin.userReport.findFirst({ where: { targetReferenceId: approvedSpace.id } })).toMatchObject({ reporterAccountId: null });
         expect(await admin.userReport.findFirst({ where: { targetReferenceId: approvedSpace.id } })).toMatchObject({ details: null });
         expect(await admin.moderationAction.findFirst({ where: { targetReferenceId: approved.id, moderatorAccountId: null } })).not.toBeNull();
-        expect(await moderateReview(saved, moderatorIdentity, held.id, "approve")).toBe(false);
+        expect(await moderateReview(saved, moderatorIdentity, held.id, "approve", await revision(held.id))).toBe(false);
         expect((await listModerationQueue(saved, moderatorIdentity))?.reviews.some(({ id }) => id === held.id)).toBe(false);
         expect(await resolveAccountIdentity(saved, owner.key)).toBeNull();
         expect(await admin.userProfile.findUnique({ where: { accountId: stranger.id } })).not.toBeNull();
@@ -271,7 +273,7 @@ describe("account lifecycle database foundation", () => {
             accountId: moderator.id,
             ownerKey: moderator.key,
             isModerator: true,
-        }, review.id, "approve")).toBe(true);
+        }, review.id, "approve", await revision(review.id))).toBe(true);
         expect(await admin.review.findUnique({ where: { id: review.id } })).toMatchObject({
             retentionDecision: null,
             retentionReviewedAt: null,

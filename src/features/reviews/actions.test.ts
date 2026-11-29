@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { moderateContent, submitReport, updateReview } from "./actions";
 import { parseReport, parseReview } from "./validation";
 
+const revision = "a".repeat(64);
+
 const mocks = vi.hoisted(() => ({
     headers: vi.fn(), identity: vi.fn(), database: vi.fn(), revalidate: vi.fn(),
     save: vi.fn(), withdraw: vi.fn(), report: vi.fn(), moderate: vi.fn(), resolve: vi.fn(),
@@ -72,6 +74,18 @@ describe("review, report, and moderation actions", () => {
         expect(parseReport(invalid)).toBeNull();
     });
 
+    it("returns validation feedback for text PostgreSQL cannot store", async () => {
+        const review = reviewForm();
+        review.set("body", "A sufficiently detailed review with a null\0character.");
+        const report = reportForm();
+        report.set("details", "A detailed report with a null\0character.");
+        expect(await updateReview(null, review)).toMatch(/review text/);
+        expect(await submitReport(null, report)).toMatch(/provide 10/);
+        expect(mocks.rateLimit).not.toHaveBeenCalled();
+        expect(mocks.save).not.toHaveBeenCalled();
+        expect(mocks.report).not.toHaveBeenCalled();
+    });
+
     it("denies guests before private mutations", async () => {
         mocks.identity.mockResolvedValue(null);
         expect(await updateReview(null, reviewForm())).toMatch(/Sign in/);
@@ -106,6 +120,7 @@ describe("review, report, and moderation actions", () => {
         const form = new FormData();
         form.set("intent", "approve-review");
         form.set("id", "d9428888-122b-4b1f-bad6-3c3fb13b14da");
+        form.set("revision", revision);
         expect(await moderateContent(null, form)).toMatch(/Too many moderation/);
         expect(mocks.moderate).not.toHaveBeenCalled();
     });
@@ -125,7 +140,20 @@ describe("review, report, and moderation actions", () => {
         const form = new FormData();
         form.set("intent", "hide-review");
         form.set("id", "d9428888-122b-4b1f-bad6-3c3fb13b14da");
+        form.set("revision", revision);
         expect(await moderateContent(null, form)).toMatch(/recorded/);
-        expect(mocks.moderate).toHaveBeenCalledWith("private-db", { accountId: "moderator-account", ownerKey: "moderator", isModerator: true }, form.get("id"), "hide");
+        expect(mocks.moderate).toHaveBeenCalledWith("private-db", { accountId: "moderator-account", ownerKey: "moderator", isModerator: true }, form.get("id"), "hide", revision);
+        expect(mocks.revalidate).toHaveBeenCalledWith("/spaces/[slug]", "page");
+    });
+
+    it("requires a review revision before attempting moderation", async () => {
+        mocks.identity.mockResolvedValue({ accountId: "moderator-account", ownerKey: "moderator", isModerator: true });
+        const form = new FormData();
+        form.set("intent", "approve-review");
+        form.set("id", "d9428888-122b-4b1f-bad6-3c3fb13b14da");
+        expect(await moderateContent(null, form)).toMatch(/Reload the moderation queue/);
+        expect(mocks.rateLimit).not.toHaveBeenCalled();
+        expect(mocks.moderate).not.toHaveBeenCalled();
+        expect(mocks.resolve).not.toHaveBeenCalled();
     });
 });

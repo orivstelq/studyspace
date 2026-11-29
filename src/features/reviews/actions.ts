@@ -78,19 +78,24 @@ export async function moderateContent(_previousMessage: string | null, form: For
 
     const intent = form.get("intent");
     const id = form.get("id");
-    if (!validUuid(id)) return "This moderation request is invalid.";
+    const revision = form.get("revision");
+    const decision = intent === "approve-review" ? "approve"
+        : intent === "reject-review" ? "reject"
+        : intent === "hide-review" ? "hide" : null;
+    if (!validUuid(id) || (intent !== "resolve-report" && !decision)) return "This moderation request is invalid.";
+    if (decision && (typeof revision !== "string" || !/^[a-f0-9]{64}$/.test(revision))) {
+        return "Reload the moderation queue and try again.";
+    }
     try {
         if (!(await enforceRateLimit(RATE_LIMITS.moderationMutation, identity.ownerKey)).allowed) {
             return "Too many moderation updates. Try again later.";
         }
-        const changed = intent === "resolve-report"
-            ? await resolveReport(privateDatabase(), identity, id)
-            : intent === "approve-review" || intent === "reject-review" || intent === "hide-review"
-                ? await moderateReview(privateDatabase(), identity, id, intent.replace("-review", "") as "approve" | "reject" | "hide")
-                : false;
-        if (!changed) return "This item has already changed and was not updated.";
+        const changed = decision && typeof revision === "string"
+            ? await moderateReview(privateDatabase(), identity, id, decision, revision)
+            : await resolveReport(privateDatabase(), identity, id);
         revalidatePath("/admin");
-        revalidatePath("/spaces", "layout");
+        if (!changed) return "This item has already changed and was not updated.";
+        if (decision) revalidatePath("/spaces/[slug]", "page");
         return "Moderation action recorded.";
     } catch (error) {
         console.error("Moderation failed:", error instanceof Error ? error.name : "Unknown error");
