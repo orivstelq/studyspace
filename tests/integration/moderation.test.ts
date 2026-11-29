@@ -6,7 +6,7 @@ import { PrismaClient } from "../../src/generated/prisma/client";
 import { withPrivateContext } from "../../src/lib/db/private-context";
 import {
     getOwnReview, listApprovedReviews, listModerationQueue, moderateReview,
-    resolveReport, saveOwnReview, submitContentReport, withdrawOwnReview,
+    resolveReport, reviewRevision, saveOwnReview, submitContentReport, withdrawOwnReview,
 } from "../../src/features/reviews/query";
 
 function testClient(key: "DIRECT_URL" | "FAVORITES_DATABASE_URL" | "DATABASE_URL") {
@@ -80,21 +80,30 @@ describe("reviews, reports, and moderation", () => {
     it("enforces moderator access and valid review transitions with audit rows", async () => {
         const review = await getOwnReview(saved, owner, spaces[0].id);
         expect(review).not.toBeNull();
-        expect(await moderateReview(saved, nonModerator, review!.id, "approve")).toBe(false);
+        const decide = async (decision: "approve" | "reject" | "hide") => {
+            const current = await getOwnReview(saved, owner, spaces[0].id);
+            return moderateReview(saved, moderator, review!.id, decision, reviewRevision(current!));
+        };
+        const revision = reviewRevision(review!);
+        expect(await moderateReview(saved, nonModerator, review!.id, "approve", revision)).toBe(false);
         expect(await listModerationQueue(saved, nonModerator)).toBeNull();
-        expect(await moderateReview(saved, moderator, review!.id, "approve")).toBe(true);
-        expect(await moderateReview(saved, moderator, review!.id, "reject")).toBe(false);
+
+        await saveOwnReview(saved, owner, spaces[0].slug, 5, "This new version has not yet been reviewed.");
+        expect(await moderateReview(saved, moderator, review!.id, "approve", revision)).toBe(false);
+        expect(await listApprovedReviews(discovery, spaces[0].id)).toEqual([]);
+        expect(await decide("approve")).toBe(true);
+        expect(await decide("reject")).toBe(false);
         expect(await listApprovedReviews(discovery, spaces[0].id)).toHaveLength(1);
 
         await saveOwnReview(saved, owner, spaces[0].slug, 4, "Editing an approved review temporarily removes it from public view.");
         expect((await getOwnReview(saved, owner, spaces[0].id))?.status).toBe("PENDING");
         expect(await listApprovedReviews(discovery, spaces[0].id)).toEqual([]);
-        expect(await moderateReview(saved, moderator, review!.id, "approve")).toBe(true);
-        expect(await moderateReview(saved, moderator, review!.id, "hide")).toBe(true);
+        expect(await decide("approve")).toBe(true);
+        expect(await decide("hide")).toBe(true);
         expect(await listApprovedReviews(discovery, spaces[0].id)).toEqual([]);
 
         await saveOwnReview(saved, owner, spaces[0].slug, 3, "An edited review returns to the pending queue.");
-        expect(await moderateReview(saved, moderator, review!.id, "reject")).toBe(true);
+        expect(await decide("reject")).toBe(true);
         expect(await withdrawOwnReview(saved, owner, spaces[0].slug)).toBe(true);
         expect((await getOwnReview(saved, owner, spaces[0].id))?.status).toBe("WITHDRAWN");
 
@@ -107,7 +116,8 @@ describe("reviews, reports, and moderation", () => {
     it("keeps reports private and restricts resolution to moderators", async () => {
         const review = await saveOwnReview(saved, stranger, spaces[1].slug, 5, "A visible review for private report testing.");
         expect(review).not.toBeNull();
-        expect(await moderateReview(saved, moderator, review!.id, "approve")).toBe(true);
+        const pending = (await listModerationQueue(saved, moderator))!.reviews.find(({ id }) => id === review!.id);
+        expect(await moderateReview(saved, moderator, review!.id, "approve", reviewRevision(pending!))).toBe(true);
         expect(await submitContentReport(saved, owner, { type: "LISTING", slug: spaces[1].slug }, "INACCURATE", "Listing details need another source check.")).toBe(true);
         expect(await submitContentReport(saved, owner, { type: "REVIEW", reviewId: review!.id }, "INAPPROPRIATE", null)).toBe(true);
         expect(await withPrivateContext(saved, owner, false, (tx) => tx.userReport.findMany())).toEqual([]);

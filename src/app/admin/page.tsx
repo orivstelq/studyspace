@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { getAuthClient, getAuthIdentity } from "@/lib/auth/auth";
 import { privateDatabase } from "@/lib/db/private-client";
-import { listModerationQueue } from "@/features/reviews/query";
+import { listModerationQueue, reviewRevision } from "@/features/reviews/query";
 import { ModerationControl } from "@/features/reviews/moderation-controls";
 
 export const metadata: Metadata = { title: "Moderation", robots: { index: false, follow: false } };
@@ -29,8 +29,8 @@ async function ModerationQueue() {
                         <h3 className="font-semibold"><Link href={`/spaces/${review.studySpace.slug}`} className="hover:underline">{review.studySpace.name}</Link> · {review.rating}/5</h3>
                         <p className="mt-3 whitespace-pre-wrap text-muted">{review.body}</p>
                         <div className="mt-4 flex flex-wrap gap-3">
-                            <ModerationControl id={review.id} intent="approve-review" label="Approve" />
-                            <ModerationControl id={review.id} intent="reject-review" label="Reject" />
+                            <ModerationControl id={review.id} intent="approve-review" label="Approve" revision={reviewRevision(review)} />
+                            <ModerationControl id={review.id} intent="reject-review" label="Reject" revision={reviewRevision(review)} />
                         </div>
                     </li>
                 ))}</ul> : <p className="mt-4 text-muted">No pending reviews.</p>}
@@ -42,7 +42,7 @@ async function ModerationQueue() {
                     <li key={review.id} className="rounded-2xl border border-clay bg-white p-5">
                         <h3 className="font-semibold"><Link href={`/spaces/${review.studySpace.slug}`} className="hover:underline">{review.studySpace.name}</Link> · {review.rating}/5</h3>
                         <p className="mt-3 whitespace-pre-wrap text-muted">{review.body}</p>
-                        <div className="mt-4"><ModerationControl id={review.id} intent="hide-review" label="Hide review" /></div>
+                        <div className="mt-4"><ModerationControl id={review.id} intent="hide-review" label="Hide review" revision={reviewRevision(review)} /></div>
                     </li>
                 ))}</ul> : <p className="mt-4 text-muted">No published reviews.</p>}
             </section>

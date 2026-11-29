@@ -16,7 +16,7 @@ export function parseReview(form: FormData) {
     const body = form.get("body");
     if (!validSlug(slug) || typeof rating !== "string" || !/^[1-5]$/.test(rating) || typeof body !== "string") return null;
     const trimmed = body.trim();
-    if (trimmed.length < 20 || trimmed.length > 2000) return null;
+    if (trimmed.length < 20 || trimmed.length > 2000 || trimmed.includes("\0")) return null;
     return { slug, rating: Number(rating), body: trimmed };
 }
 
@@ -28,7 +28,7 @@ export function parseReport(form: FormData) {
         typeof reason !== "string" || !reportReasons.includes(reason as typeof reportReasons[number]) ||
         typeof detailsValue !== "string") return null;
     const details = detailsValue.trim() || null;
-    if (details && (details.length < 10 || details.length > 1000)) return null;
+    if (details && (details.length < 10 || details.length > 1000 || details.includes("\0"))) return null;
 
     if (targetType === "LISTING") {
         const slug = form.get("slug");
