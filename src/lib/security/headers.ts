@@ -1,3 +1,5 @@
+import { TILE_ORIGIN } from "../../features/city-discovery/tiles";
+
 interface SecurityHeaderOptions {
     development: boolean;
     appBaseUrl?: string;
@@ -10,7 +12,7 @@ export function contentSecurityPolicy({ development, appBaseUrl }: SecurityHeade
         `script-src 'self' 'unsafe-inline'${development ? " 'unsafe-eval'" : ""}`,
         "script-src-attr 'none'",
         "style-src 'self' 'unsafe-inline'",
-        "img-src 'self' data: blob:",
+        `img-src 'self' data: blob: ${TILE_ORIGIN}`,
         "font-src 'self'",
         "connect-src 'self'",
         "form-action 'self'",
@@ -27,7 +29,7 @@ export function securityHeaders(options: SecurityHeaderOptions) {
         { key: "Content-Security-Policy", value: contentSecurityPolicy(options) },
         { key: "X-Content-Type-Options", value: "nosniff" },
         { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-        { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" },
     ];
     if (!options.development && options.appBaseUrl?.startsWith("https://")) {
         headers.push({

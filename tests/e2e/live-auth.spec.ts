@@ -48,8 +48,10 @@ test("two real accounts keep Saved and Profile data isolated and persistent", as
         const pageA = await userA.newPage();
         await pageA.goto(`/spaces/${spaceSlug}`);
         const saveButton = pageA.getByRole("button", { name: `Save space: ${spaceName}` });
+        const removeButton = pageA.getByRole("button", { name: `Remove from Saved: ${spaceName}` });
+        await expect(saveButton.or(removeButton)).toBeVisible();
         if (await saveButton.isVisible()) await saveButton.click();
-        await expect(pageA.getByRole("button", { name: `Remove from Saved: ${spaceName}` })).toBeVisible();
+        await expect(removeButton).toBeVisible();
 
         await pageA.goto("/profile");
         await pageA.getByLabel("Preferred space type").selectOption("coworking");
@@ -109,35 +111,39 @@ test("real user and moderator sessions cover review, report, and authorization t
         const moderatorPage = await moderator.newPage();
 
         await pageA.goto(`/spaces/${spaceSlug}`);
-        await pageA.getByLabel("Review").fill(submittedBody);
+        await pageA.getByRole("textbox", { name: "Review", exact: true }).fill(submittedBody);
         await pageA.getByRole("button", { name: /Submit (review|changes)/ }).click();
         await expect(pageA.getByRole("status")).toHaveText("Review submitted for moderator approval.");
 
-        const publicPage = await browser.newPage({ baseURL });
+        const publicContext = await browser.newContext({ baseURL, storageState: { cookies: [], origins: [] } });
+        contexts.push(publicContext);
+        const publicPage = await publicContext.newPage();
         await publicPage.goto(`/spaces/${spaceSlug}`);
+        await expect(publicPage.getByRole("link", { name: "Sign in to review or report" })).toBeVisible();
         await expect(publicPage.getByText(submittedBody)).toHaveCount(0);
-        await publicPage.close();
+        await publicContext.close();
 
         await pageB.goto("/admin");
         await expect(pageB.getByRole("heading", { name: "This page is unavailable" })).toBeVisible();
 
         let item = await moderationItem(moderatorPage, submittedBody);
         await item.getByRole("button", { name: "Approve" }).click();
-        await expect(item.getByRole("button", { name: "Approve" })).toHaveCount(0);
+        await expect(item.getByRole("button", { name: "Hide review" })).toBeVisible();
         await pageA.reload();
         await expect(publicReviews(pageA).getByText(submittedBody)).toBeVisible();
 
-        await pageA.locator("details").filter({ hasText: "Report this listing" }).getByText("Report this listing", { exact: true }).click();
-        await pageA.getByLabel("Reason").selectOption("INACCURATE");
-        await pageA.getByLabel("Details (optional)").fill(reportDetails);
-        await pageA.getByRole("button", { name: "Send private report" }).click();
-        await expect(pageA.getByRole("status")).toHaveText("Report submitted privately to moderators.");
+        const listingReport = pageA.locator("details").filter({ hasText: "Report this listing" });
+        await listingReport.getByText("Report this listing", { exact: true }).click();
+        await listingReport.getByLabel("Reason").selectOption("INACCURATE");
+        await listingReport.getByLabel("Details (optional)").fill(reportDetails);
+        await listingReport.getByRole("button", { name: "Send private report" }).click();
+        await expect(listingReport.getByRole("status")).toHaveText("Report submitted privately to moderators.");
         await expect(pageB.getByText(reportDetails)).toHaveCount(0);
         item = await moderationItem(moderatorPage, reportDetails);
         await item.getByRole("button", { name: "Resolve report" }).click();
         await expect(moderatorPage.getByText(reportDetails)).toHaveCount(0);
 
-        await pageA.getByLabel("Review").fill(rejectedBody);
+        await pageA.getByRole("textbox", { name: "Review", exact: true }).fill(rejectedBody);
         await pageA.getByRole("button", { name: "Submit changes" }).click();
         await expect(pageA.getByText("Pending moderator approval")).toBeVisible();
         item = await moderationItem(moderatorPage, rejectedBody);
@@ -146,14 +152,15 @@ test("real user and moderator sessions cover review, report, and authorization t
         await pageA.reload();
         await expect(pageA.getByText("Rejected — edit to resubmit")).toBeVisible();
 
-        await pageA.getByLabel("Review").fill(approvedBody);
+        await pageA.getByRole("textbox", { name: "Review", exact: true }).fill(approvedBody);
         await pageA.getByRole("button", { name: "Submit changes" }).click();
         item = await moderationItem(moderatorPage, approvedBody);
         await item.getByRole("button", { name: "Approve" }).click();
+        await expect(item.getByRole("button", { name: "Hide review" })).toBeVisible();
         await pageA.reload();
         await expect(publicReviews(pageA).getByText(approvedBody)).toBeVisible();
         await pageA.getByRole("button", { name: "Withdraw review" }).click();
-        await expect(pageA.getByRole("status")).toHaveText("Review withdrawn.");
+        await expect(pageA.getByText("Withdrawn — edit to resubmit")).toBeVisible();
         await pageA.reload();
         await expect(pageA.getByText("Withdrawn — edit to resubmit")).toBeVisible();
         await expect(publicReviews(pageA).getByText(approvedBody)).toHaveCount(0);

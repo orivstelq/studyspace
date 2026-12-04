@@ -15,8 +15,10 @@ test("Account disclosure is keyboard accessible and links to Profile", async ({ 
     const { details, summary } = accountDisclosure(page);
     await expect(summary).toHaveAttribute("aria-label", /^Account menu for .+/);
     await expect(details).not.toHaveAttribute("open", "");
-    await summary.focus();
-    await expect(summary).toBeFocused();
+    await expect(async () => {
+        await summary.focus();
+        await expect(summary).toBeFocused({ timeout: 250 });
+    }).toPass({ timeout: 5000 });
     await summary.press("Enter");
     await expect(details).toHaveAttribute("open", "");
     await page.getByRole("link", { name: "Profile" }).click();

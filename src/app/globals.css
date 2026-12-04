@@ -1,27 +1,36 @@
 @import "tailwindcss";
 
 @theme inline {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, Menlo, monospace;
+
   --color-harbor: #3F5F86;
   --color-coastal: #6F9FC8;
-  --color-linen: #E6E2DA;
+  --color-linen: #E9EDF1;
   --color-dune: #D8CBB2;
-  --color-clay: #CFC9C3;
+  --color-clay: #D8DDE3;
+  --color-control: #77818C;
 
-  --color-paper: #F8F7F4;
+  --color-paper: #F8F9FA;
   --color-ink: #202C39;
   --color-muted: #526171;
 }
 
 :root {
   color-scheme: light;
+  --app-gutter: clamp(1rem, 2.1vw, 2rem);
+  --toolbar-height: 4rem;
 }
 
 * {
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
 }
 
 body {
@@ -31,19 +40,80 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-button,
-input,
-textarea,
-select {
-  font: inherit;
-}
-
 :focus-visible {
   outline: 3px solid #3F5F86;
   outline-offset: 3px;
 }
 
 ::selection {
-  background: #D8CBB2;
+  background: #DCE7F2;
   color: #202C39;
+}
+.studyspace-map-pin {
+  display: grid;
+  place-items: center;
+}
+
+.studyspace-map-pin span {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #3f5f86;
+  color: white;
+  font-weight: 600;
+}
+
+.studyspace-map-pin--cafe span {
+  background: #384552;
+}
+
+.studyspace-map-pin--coworking span {
+  background: #525b62;
+}
+
+.studyspace-map-pin--selected span {
+  outline: 3px solid #202c39;
+  outline-offset: 2px;
+}
+
+.policy-content a {
+  color: var(--color-harbor);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.studyspace-places-map.leaflet-container .leaflet-control-zoom a {
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+}
+
+.studyspace-places-map.leaflet-container .leaflet-control-zoom {
+  box-shadow: none;
+}
+
+.studyspace-places-map .leaflet-popup-content-wrapper,
+.studyspace-places-map .leaflet-popup-tip {
+  box-shadow: none;
+}
+
+.studyspace-places-map .leaflet-popup-content-wrapper {
+  border: 1px solid var(--color-clay);
+  border-radius: 6px;
+}
+
+
+.app-gutters {
+  padding-inline: max(var(--app-gutter), env(safe-area-inset-left)) max(var(--app-gutter), env(safe-area-inset-right));
+}
+
+.app-header {
+  padding-top: env(safe-area-inset-top);
+}
+
+.app-footer {
+  padding-bottom: env(safe-area-inset-bottom);
 }

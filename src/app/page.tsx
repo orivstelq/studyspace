@@ -1,93 +1,27 @@
-
+import Image from "next/image";
 import Link from "next/link";
 
 export default function HomePage() {
   return (
-    <main id="main-content">
-      <section className="mx-auto grid max-w-6xl gap-12 px-5 py-16 sm:px-8 md:grid-cols-2 md:items-center md:py-24">
-        <div>
-          <p className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] text-harbor">
-            Make room for focus
-          </p>
-
-          <h1 className="max-w-xl text-5xl font-semibold leading-[1.08] tracking-tight text-ink sm:text-6xl">
-            A place for every kind of focus.
+    <main id="main-content" className="app-gutters flex w-full flex-1">
+      <section className="grid w-full items-center gap-6 py-14 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] md:py-16 lg:gap-8">
+        <div className="md:pl-[clamp(0rem,3.2vw,4rem)]">
+          <h1 className="max-w-[11ch] text-balance text-[clamp(3.25rem,7vw,8rem)] leading-[.98] font-semibold tracking-[-0.065em]">
+            Find a place to focus.
           </h1>
-
-          <p className="mt-6 max-w-lg text-lg leading-8 text-muted">
-            The right environment can change how you work.
-            StudySpace helps you find places worth settling into.
+          <p className="mt-6 max-w-[43ch] text-base leading-relaxed text-muted lg:text-lg">
+            Find libraries, cafés, and coworking spaces across US cities or near your current location.
           </p>
-
-          <div className="mt-9">
-            <Link
-              href="/explore"
-              className="inline-flex min-h-12 items-center justify-center rounded-lg bg-harbor px-6 py-3 font-semibold text-white transition-colors hover:bg-ink"
-            >
-              Explore study spaces
-              <span aria-hidden="true" className="ml-3">
-                →
-              </span>
-            </Link>
-          </div>
-        </div>
-
-        <div className="relative rounded-2xl bg-linen p-6 sm:p-10">
-          <div className="rounded-xl border border-clay bg-paper p-7 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-widest text-harbor">
-              Find your fit
-            </p>
-
-            <h2 className="mt-5 text-2xl font-semibold tracking-tight">
-              What matters when you study?
-            </h2>
-
-            <div className="mt-7 flex flex-wrap gap-3">
-              {[
-                "A quiet corner",
-                "Reliable Wi-Fi",
-                "Room to collaborate",
-                "Power outlets",
-              ].map((item) => (
-                <span
-                  key={item}
-                  className="rounded-full border border-clay bg-white px-4 py-2 text-sm text-ink"
-                >
-                  {item}
-                </span>
-              ))}
-            </div>
-
-            <p className="mt-8 border-t border-clay pt-5 text-sm leading-6 text-muted">
-              Different spaces work for different people.
-              Start with what matters to you.
-            </p>
-          </div>
-
-          <div
-            aria-hidden="true"
-            className="absolute -bottom-3 -left-3 h-16 w-16 rounded-xl bg-coastal/40"
-          />
-        </div>
-      </section>
-
-      <section className="border-t border-clay/70 bg-linen/40">
-        <div className="mx-auto flex max-w-6xl flex-col gap-5 px-5 py-10 sm:px-8 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h2 className="text-xl font-semibold">
-              Less searching. More studying.
-            </h2>
-            <p className="mt-2 text-sm text-muted">
-              Explore spaces with the details you need to decide.
-            </p>
-          </div>
-
           <Link
             href="/explore"
-            className="text-sm font-semibold text-harbor underline-offset-4 hover:underline"
+            className="mt-6 inline-flex min-h-11 items-center justify-center rounded-md bg-harbor px-5 text-sm font-semibold text-white transition-colors hover:bg-ink active:bg-ink"
           >
-            Browse spaces →
+            Explore study spaces
           </Link>
+        </div>
+        <div aria-hidden="true" className="hidden min-h-[min(54dvh,35rem)] place-items-center border-l border-clay md:grid">
+          <Image src="/brand/symbol.svg" width={244} height={176} alt="" unoptimized
+            className="h-auto w-[clamp(11rem,22vw,23rem)] max-w-[78%]" />
         </div>
       </section>
     </main>

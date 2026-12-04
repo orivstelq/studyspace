@@ -2,58 +2,46 @@ import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { SiteFooter } from "../components/layout/site-footer";
-import { publicContact } from "../lib/public-contact";
+import HomePage from "./page";
 import PrivacyPage, { metadata as privacyMetadata } from "./privacy/page";
 import TermsPage, { metadata as termsMetadata } from "./terms/page";
 
-describe("public legal information", () => {
+describe("public product information", () => {
     it("keeps a keyboard-revealed skip link to the main landmark", () => {
         const layout = readFileSync("src/app/layout.tsx", "utf8");
-
         expect(layout).toContain('href="#main-content"');
         expect(layout).toContain("sr-only focus:not-sr-only");
         expect(layout).toContain("Skip to content");
     });
 
-    it("publishes the approved privacy and deletion contact", () => {
+    it("describes what location and account information StudySpace uses", () => {
         const html = renderToStaticMarkup(<PrivacyPage />);
-
-        expect(privacyMetadata.title).toBe("Privacy information");
-        expect(html).toContain("<h1");
-        expect(html).toContain("Privacy information</h1>");
-        expect(html).toContain("Owner review required before public launch");
-        expect(html).toContain("does not yet have a published retention schedule or an account-wide deletion workflow");
-        expect(html).toContain('id="support"');
-        expect(html).toContain(`href="${publicContact.href}"`);
-        expect(html).toContain(publicContact.email);
-        expect(html).toContain('<main id="main-content" class="mx-auto w-full max-w-5xl');
-        expect(html).toContain("lg:grid-cols-[13rem_minmax(0,1fr)]");
-        expect(html).toContain('<div class="max-w-2xl">');
-        expect(html).not.toContain("No support email has been published");
+        expect(privacyMetadata.title).toBe("Privacy");
+        expect(html).toContain("Privacy</h1>");
+        for (const disclosure of ["Auth0", "Nominatim", "Overpass", "OpenStreetMap", "Google Maps", "Apple Maps",
+            "Vercel", "Neon", "coarse search area", "only in your browser", "no self-service account export or deletion",
+            "intake channel"]) {
+            expect(html).toContain(disclosure);
+        }
     });
 
-    it("labels terms as unfinished instead of presenting unresolved decisions as settled", () => {
+    it("links the terms to the privacy information and covers listing limits", () => {
         const html = renderToStaticMarkup(<TermsPage />);
-
-        expect(termsMetadata.title).toBe("Terms information");
+        expect(termsMetadata.title).toBe("Terms of use");
         expect(html).toContain("Terms of use</h1>");
-        expect(html).toContain("Not a finalized agreement");
-        expect(html).toContain(`href="${publicContact.href}"`);
-        expect(html).toContain(publicContact.email);
-        expect(html).toContain('<main id="main-content" class="mx-auto w-full max-w-5xl');
-        expect(html).toContain("lg:grid-cols-[13rem_minmax(0,1fr)]");
-        expect(html).toContain('<div class="max-w-2xl">');
-        expect(html).not.toContain("A public support email and formal notice address have not been selected");
+        expect(html).toContain("straight-line");
+        expect(html).toContain('href="/privacy"');
+        expect(html).toContain("Moderators can reject or hide reviews");
     });
 
-    it("links the shared footer to privacy, terms, and the approved contact", () => {
-        const html = renderToStaticMarkup(<SiteFooter />);
-
-        expect(html).toContain('aria-label="Legal and support"');
-        expect(html).toContain('href="/privacy"');
-        expect(html).toContain('href="/terms"');
-        expect(html).toContain(`href="${publicContact.href}"`);
-        expect(html).toContain(">Contact</a>");
-        expect(html).not.toContain("Support status");
+    it("publishes a minimal product footer and removes private project details from the public pages", () => {
+        const footer = renderToStaticMarkup(<SiteFooter />);
+        expect(footer).toContain('aria-label="Legal"');
+        expect([...footer.matchAll(/href="([^"]+)"/g)].map((link) => link[1])).toEqual(["/privacy", "/terms"]);
+        const publicContent = [
+            footer, renderToStaticMarkup(<HomePage />), renderToStaticMarkup(<TermsPage />),
+            renderToStaticMarkup(<PrivacyPage />), JSON.stringify(termsMetadata), JSON.stringify(privacyMetadata),
+        ].join(" ");
+        expect(publicContent).not.toMatch(/mailto:|[\w.]+@[\w.]+\.\w+|portfolio|r[eé]sum[eé]|engineering draft|student assignment|demonstration|engineering experiment|limited number of users/i);
     });
 });

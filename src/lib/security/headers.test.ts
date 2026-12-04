@@ -13,6 +13,13 @@ describe("production security headers", () => {
         expect(policy).not.toContain("auth0.com");
     });
 
+    it("allows browser location only on the same origin and preserves other permission restrictions", () => {
+        expect(securityHeaders({ development: false })).toContainEqual({
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=(self)",
+        });
+    });
+
     it("adds HSTS only for an HTTPS production origin", () => {
         const production = securityHeaders({ development: false, appBaseUrl: "https://studyspace.example" });
         expect(production).toContainEqual({

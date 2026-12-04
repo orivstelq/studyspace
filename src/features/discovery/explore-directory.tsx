@@ -37,13 +37,13 @@ export function ExploreDirectory({ spaces, filters, hasNext }: ExploreDirectoryP
             <form
                 action="/explore"
                 aria-label="Study-space filters"
-                className="rounded-2xl border border-clay bg-white p-5 sm:p-7"
+                className="rounded-lg border border-clay bg-white p-4"
             >
-                <div className="grid gap-5 md:grid-cols-2">
-                    <div className="md:col-span-2">
+                <div className="grid gap-3 md:grid-cols-[2fr_1fr_1fr]">
+                    <div>
                         <label
                             htmlFor="space-search"
-                            className="mb-2 block text-sm font-semibold"
+                            className="mb-1.5 block text-sm font-semibold"
                         >
                             Search spaces
                         </label>
@@ -55,14 +55,14 @@ export function ExploreDirectory({ spaces, filters, hasNext }: ExploreDirectoryP
                             defaultValue={filters.query}
                             placeholder="Search by name or description"
                             maxLength={MAX_SEARCH_LENGTH}
-                            className="w-full rounded-lg border border-clay bg-paper px-4 py-3 text-ink placeholder:text-muted focus:border-harbor"
+                            className="min-h-11 w-full rounded-md border border-control bg-white px-3 text-ink placeholder:text-muted"
                         />
                     </div>
 
                     <div>
                         <label
                             htmlFor="category-filter"
-                            className="mb-2 block text-sm font-semibold"
+                            className="mb-1.5 block text-sm font-semibold"
                         >
                             Space type
                         </label>
@@ -71,7 +71,7 @@ export function ExploreDirectory({ spaces, filters, hasNext }: ExploreDirectoryP
                             id="category-filter"
                             name="category"
                             defaultValue={filters.category}
-                            className="w-full rounded-lg border border-clay bg-paper px-4 py-3"
+                            className="min-h-11 w-full rounded-md border border-control bg-white px-3 text-sm"
                         >
                             <option value="all">All types</option>
 
@@ -86,7 +86,7 @@ export function ExploreDirectory({ spaces, filters, hasNext }: ExploreDirectoryP
                     <div>
                         <label
                             htmlFor="amenity-filter"
-                            className="mb-2 block text-sm font-semibold"
+                            className="mb-1.5 block text-sm font-semibold"
                         >
                             Must have
                         </label>
@@ -95,7 +95,7 @@ export function ExploreDirectory({ spaces, filters, hasNext }: ExploreDirectoryP
                             id="amenity-filter"
                             name="amenity"
                             defaultValue={filters.amenity}
-                            className="w-full rounded-lg border border-clay bg-paper px-4 py-3"
+                            className="min-h-11 w-full rounded-md border border-control bg-white px-3 text-sm"
                         >
                             <option value="all">Any amenity</option>
 
@@ -108,11 +108,11 @@ export function ExploreDirectory({ spaces, filters, hasNext }: ExploreDirectoryP
                     </div>
                 </div>
 
-                <div className="mt-5 flex flex-wrap items-center justify-end gap-3">
-                    <Link href="/explore" className="rounded-lg px-4 py-3 text-sm font-semibold text-harbor hover:bg-linen">
+                <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
+                    <Link href="/explore" className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-harbor hover:bg-linen">
                         Clear filters
                     </Link>
-                    <button type="submit" className="rounded-lg bg-harbor px-5 py-3 text-sm font-semibold text-white hover:bg-ink">
+                    <button type="submit" className="min-h-11 rounded-md bg-harbor px-4 text-sm font-semibold text-white hover:bg-ink">
                         Search
                     </button>
                 </div>
@@ -120,29 +120,25 @@ export function ExploreDirectory({ spaces, filters, hasNext }: ExploreDirectoryP
 
             <section
                 aria-label="Search results"
-                className="mt-9"
+                className="mt-5"
             >
-                <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <div className="mb-3">
                     <h2
-                        className="text-xl font-semibold"
+                        className="text-sm font-medium text-muted tabular-nums"
                         aria-live="polite"
                         aria-atomic="true"
                     >
                         {spaces.length}{" "}
                         {spaces.length === 1 ? "space" : "spaces"} on this page
                     </h2>
-
-                    <span className="rounded-full bg-linen px-3 py-1 text-xs font-semibold text-harbor">
-                        Published directory
-                    </span>
                 </div>
 
                 {spaces.length === 0 ? (
-                    <div className="rounded-2xl border border-clay bg-white p-8 text-center sm:p-12">
+                    <div className="rounded-lg border border-clay bg-white p-4">
                         <h3 className="text-xl font-semibold">
                             {filters.page > 1 ? "No spaces on this page" : hasFilters ? "No matching spaces" : "No published spaces yet"}
                         </h3>
-                        <p className="mt-3 text-muted">
+                        <p className="mt-1 text-sm text-muted">
                             {filters.page > 1 ? "Go back to the first page of these results." : hasFilters
                                 ? "Try a different search or remove a filter."
                                 : "Published locations will appear here as they become available."}
@@ -154,23 +150,23 @@ export function ExploreDirectory({ spaces, filters, hasNext }: ExploreDirectoryP
                         )}
                     </div>
                 ) : (
-                    <div className="grid gap-5 md:grid-cols-2">
+                    <div className="grid gap-2 md:grid-cols-2">
                         {spaces.map((space) => (
                             <article
                                 key={space.id}
-                                className="flex min-w-0 flex-col wrap-anywhere rounded-2xl border border-clay bg-white p-6 transition-colors hover:border-harbor"
+                                className="flex min-w-0 flex-col wrap-anywhere rounded-lg border border-clay bg-white p-4 transition-colors hover:border-harbor"
                             >
                                 <div className="flex items-start justify-between gap-3">
-                                    <span className="rounded-md bg-linen px-3 py-1 text-xs font-semibold text-harbor">
+                                    <span className="text-sm text-muted">
                                         {categoryLabels[space.category]}
                                     </span>
 
-                                    <span className="text-xs text-muted">
+                                    <span className="text-sm text-muted">
                                         {space.verifiedAt ? "Source checked" : "Unverified"}
                                     </span>
                                 </div>
 
-                                <h3 className="mt-6 text-2xl font-semibold tracking-tight">
+                                <h3 className="mt-2 text-lg font-semibold tracking-tight">
                                     <Link
                                         href={`/spaces/${space.slug}`}
                                         className="text-ink underline-offset-4 hover:text-harbor hover:underline"
@@ -179,16 +175,16 @@ export function ExploreDirectory({ spaces, filters, hasNext }: ExploreDirectoryP
                                     </Link>
                                 </h3>
 
-                                <p className="mt-2 text-sm text-muted">
+                                <p className="mt-1 text-sm text-muted">
                                     {space.city}, {space.region}
                                 </p>
 
-                                <p className="mt-4 flex-1 leading-7 text-muted">
+                                <p className="mt-2 flex-1 text-sm leading-6 text-muted">
                                     {space.description}
                                 </p>
 
-                                <div className="mt-6 border-t border-clay/70 pt-5">
-                                    <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted">
+                                <div className="mt-3 border-t border-clay pt-3">
+                                    <p className="mb-2 text-sm font-medium">
                                         Listed amenities
                                     </p>
 
@@ -197,7 +193,7 @@ export function ExploreDirectory({ spaces, filters, hasNext }: ExploreDirectoryP
                                             {space.amenities.map((item) => (
                                                 <li
                                                     key={item}
-                                                    className="rounded-full bg-paper px-3 py-2 text-xs font-medium text-ink"
+                                                    className="rounded-md bg-paper px-2 py-1 text-xs font-medium text-ink"
                                                 >
                                                     {amenityLabels[item]}
                                                 </li>
@@ -217,7 +213,7 @@ export function ExploreDirectory({ spaces, filters, hasNext }: ExploreDirectoryP
                 {(filters.page > 1 || hasNext) && (
                     <nav aria-label="Results pages" className="mt-6 flex flex-wrap items-center gap-4">
                         {filters.page > 1 && <Link rel="prev" href={exploreUrl(filters, filters.page - 1)} className="rounded-lg border border-clay px-4 py-3 text-sm font-semibold text-harbor">Previous</Link>}
-                        <span className="text-sm text-muted">Page {filters.page}</span>
+                        <span className="text-sm text-muted tabular-nums">Page {filters.page}</span>
                         {hasNext && <Link rel="next" href={exploreUrl(filters, filters.page + 1)} className="rounded-lg border border-clay px-4 py-3 text-sm font-semibold text-harbor">Next</Link>}
                     </nav>
                 )}
