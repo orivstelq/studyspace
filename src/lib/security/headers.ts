@@ -1,3 +1,5 @@
+import { TILE_ORIGIN } from "../../features/city-discovery/tiles";
+
 interface SecurityHeaderOptions {
     development: boolean;
     appBaseUrl?: string;
@@ -10,7 +12,7 @@ export function contentSecurityPolicy({ development, appBaseUrl }: SecurityHeade
         `script-src 'self' 'unsafe-inline'${development ? " 'unsafe-eval'" : ""}`,
         "script-src-attr 'none'",
         "style-src 'self' 'unsafe-inline'",
-        "img-src 'self' data: blob:",
+        `img-src 'self' data: blob: ${TILE_ORIGIN}`,
         "font-src 'self'",
         "connect-src 'self'",
         "form-action 'self'",

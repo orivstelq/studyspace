@@ -65,6 +65,9 @@ export default function PrivacyPage() {
                         The documented staging architecture uses Auth0 for authentication, Vercel for the application runtime, and Neon PostgreSQL for application data. A Google connection may be enabled through Auth0, but the final production connection, scopes, provider credentials, regions, and contractual data-handling terms must be confirmed by the owner before launch.
                     </p>
                     <p className="mt-3">
+                        City discovery sends the submitted city and optional state to an OpenStreetMap geocoding service. StudySpace sends the resulting city-center coordinates to a place-discovery service and caches public results. Opening the map loads tiles directly from OpenStreetMap, which receives the browser’s network address and request information. Avoid entering personal information in the city field.
+                    </p>
+                    <p className="mt-3">
                         The current application code contains no advertising, product-analytics, payment, or subscription integration. This draft assumes no initial monetization; it does not promise that the service will always remain free or non-commercial.
                     </p>
                 </PolicySection>

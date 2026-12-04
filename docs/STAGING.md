@@ -8,7 +8,7 @@ The staging database is the existing Neon project `studyspace-staging` (`curly-p
 
 The staging deployment must remain isolated from eventual production services. The eventual production application must use a different Neon project, Vercel project, Auth0 application, secrets, and domain. Preview deployments must not inherit staging database or Auth0 secrets unless a preview-specific isolation design is approved.
 
-Vercel's Node.js 24 runtime is the target for Next.js 16.4 and Prisma 7.10. The application must remain a Node.js deployment, not a static export or Edge runtime: Auth0 sessions, the PostgreSQL adapters, Server Actions, and route handlers all require the server runtime. No `vercel.json` is needed for the current first-party Next.js deployment.
+Vercel's Node.js 24 runtime is the target for Next.js 16.4 and Prisma 7.10. The application must remain a Node.js deployment, not a static export or Edge runtime: Auth0 sessions, the PostgreSQL adapters, Server Actions, and route handlers all require the server runtime. The nationwide discovery feature branch is excluded from automatic Git deployments in `vercel.json`. See the [v1.1 staging rollout](NATIONWIDE_DISCOVERY.md).
 
 ## Database identities and ownership
 

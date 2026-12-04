@@ -47,3 +47,26 @@ select {
   background: #D8CBB2;
   color: #202C39;
 }
+.studyspace-map-pin {
+  display: grid;
+  place-items: center;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #3f5f86;
+  box-shadow: 0 1px 4px #202c3970;
+  color: white;
+  font-weight: 700;
+}
+
+.studyspace-map-pin--cafe {
+  background: #865137;
+}
+
+.studyspace-map-pin--coworking {
+  background: #386858;
+}
+
+.studyspace-map-pin--selected {
+  outline: 3px solid #202c39;
+  outline-offset: 2px;
+}

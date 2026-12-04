@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { headers } from "next/headers";
 import { connection } from "next/server";
 
+import { CityExplorer } from "@/features/city-discovery/city-explorer";
 import { ExploreDirectory } from "@/features/discovery/explore-directory";
 import { mapDatabaseSpace } from "@/features/discovery/map-record";
 import { listPublishedSpaces } from "@/features/discovery/repository";
@@ -14,7 +15,7 @@ import { clientAddress, enforceRateLimit, RATE_LIMITS } from "@/lib/security/rat
 export const metadata: Metadata = {
     title: "Explore",
     description:
-        "Explore study-friendly spaces and filter by environment and amenities.",
+        "Discover libraries, cafés, and coworking spaces across US cities, and browse StudySpace’s published directory.",
 };
 
 async function PublishedSpacesDirectory({ searchParams }: Pick<PageProps<"/explore">, "searchParams">) {
@@ -56,34 +57,31 @@ function SearchUnavailable({ message }: { message: string }) {
 export default function ExplorePage({ searchParams }: PageProps<"/explore">) {
     return (
         <main id="main-content" className="mx-auto w-full max-w-6xl px-5 py-12 sm:px-8">
-            <div className="mb-10 max-w-2xl">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-harbor">
-                    Discover your next study spot
-                </p>
-
-                <h1 className="mt-4 text-4xl font-semibold tracking-tight sm:text-5xl">
-                    Find a space that fits.
-                </h1>
-
-                <p className="mt-4 leading-7 text-muted">
-                    Explore published study spaces by their environment
-                    and amenities. The directory is growing as new
-                    locations are added.
+            <div className="mb-7 max-w-2xl">
+                <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Find a space that fits.</h1>
+                <p className="mt-3 max-w-xl leading-7 text-muted">
+                    Discover libraries, cafés, and coworking spaces near a US city or browse the StudySpace directory.
                 </p>
             </div>
 
-            <Suspense
-                fallback={
-                    <div
-                        role="status"
-                        className="rounded-2xl border border-clay bg-white p-8 text-muted"
-                    >
-                        Loading study spaces…
-                    </div>
-                }
-            >
-                <PublishedSpacesDirectory searchParams={searchParams} />
-            </Suspense>
+            <CityExplorer />
+
+            <section id="published-directory" aria-labelledby="published-heading" className="mt-12 scroll-mt-6 border-t border-clay/80 pt-7">
+                <h2 id="published-heading" className="text-2xl font-semibold tracking-tight sm:text-3xl">StudySpace directory</h2>
+                <p className="mt-1 mb-5 text-sm text-muted">Published study spaces in San Marcos, Texas.</p>
+                <Suspense
+                    fallback={
+                        <div
+                            role="status"
+                            className="rounded-2xl border border-clay bg-white p-8 text-muted"
+                        >
+                            Loading study spaces…
+                        </div>
+                    }
+                >
+                    <PublishedSpacesDirectory searchParams={searchParams} />
+                </Suspense>
+            </section>
         </main>
     );
 }
