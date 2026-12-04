@@ -18,6 +18,10 @@ const tile = Buffer.from(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a5rkAAAAASUVORK5CYII=", "base64",
 );
 
+test.beforeEach(async ({ page }) => {
+    await page.route(tiles, (route) => route.fulfill({ contentType: "image/png", body: tile }));
+});
+
 for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
     test(`looks up a city and synchronizes result cards and map at ${viewport.width}px`, async ({ page }) => {
         await page.setViewportSize(viewport);
@@ -36,13 +40,16 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
         await page.goto("/explore");
         await page.getByLabel("US city and state").fill("Austin, TX");
         expect(searches).toBe(0);
+        expect(tileRequests).toBe(0);
         await page.getByRole("button", { name: "Find places" }).click();
         await expect(page.getByRole("heading", { name: "Near Austin, Texas" })).toBeVisible();
         const library = page.getByRole("article").filter({ has: page.getByRole("heading", { name: "Austin Central Library" }) });
         await expect(library.getByRole("link", { name: "OSM source" })).toHaveAttribute("href", /node\/10$/);
         await expect(library.getByRole("link", { name: "Directions in Google Maps" })).toHaveAttribute("href", /destination=30\.27%2C-97\.74/);
-        expect(tileRequests).toBe(0);
-        await page.getByRole("button", { name: "Map", exact: true }).click();
+        if (viewport.width < 1024) {
+            expect(tileRequests).toBe(0);
+            await page.getByRole("button", { name: "Map", exact: true }).click();
+        }
         const map = page.getByRole("region", { name: "Map of discovered places" });
         await expect(map.getByRole("link", { name: "OpenStreetMap", exact: true })).toBeVisible();
         const marker = map.getByRole("button", { name: "Austin Central Library" });
@@ -53,15 +60,30 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
         } else {
             await expect(library.getByRole("link", { name: "Directions in Apple Maps" })).toBeVisible();
         }
+        await map.evaluate((element) => { element.dataset.originalMap = "true"; });
+        const cafePin = map.getByRole("button", { name: "Test Café" });
+        const beforeFilter = await cafePin.evaluate((element) => getComputedStyle(element).transform);
         await page.getByRole("button", { name: "Cafés", exact: true }).click();
+        await expect(map).toHaveAttribute("data-original-map", "true");
+        expect(await cafePin.evaluate((element) => getComputedStyle(element).transform)).toBe(beforeFilter);
         await expect(marker).toHaveCount(0);
         await expect(library).toHaveCount(0);
         if (viewport.width >= 1024) {
             await page.getByRole("button", { name: "Show Test Café on map" }).click();
         } else {
-            await map.getByRole("button", { name: "Test Café" }).click();
+            await page.getByRole("button", { name: "List", exact: true }).click();
+            await expect(map).toBeHidden();
+            const locate = page.getByRole("button", { name: "Show Test Café on map" });
+            await locate.focus();
+            await locate.press("Enter");
+            await expect(map).toHaveAttribute("data-original-map", "true");
         }
-        await expect(map.locator(".leaflet-popup")).toContainText("Test Café");
+        const popup = map.locator(".leaflet-popup");
+        await expect(popup).toContainText("Test Café");
+        const mapBox = (await map.boundingBox())!;
+        const popupBox = (await popup.boundingBox())!;
+        expect(popupBox.x).toBeGreaterThan(mapBox.x);
+        expect(popupBox.x + popupBox.width).toBeLessThan(mapBox.x + mapBox.width);
         expect(searches).toBe(1);
         expect(tileRequests).toBeGreaterThan(0);
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width);
@@ -101,7 +123,6 @@ test("offers city disambiguation, no-result states, provider recovery, and list-
     await expect(page.getByRole("heading", { name: "Which city did you mean?" })).toBeVisible();
     await page.getByRole("button", { name: "Springfield, Illinois" }).click();
     await expect(page.getByRole("heading", { name: "Near Springfield, Illinois" })).toBeVisible();
-    await page.getByRole("button", { name: "Map", exact: true }).click();
     await expect(page.getByText("Map tiles are unavailable.", { exact: false })).toBeVisible();
     await expect(page.getByRole("region", { name: "Map of discovered places" })).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Austin Central Library" })).toBeVisible();
@@ -168,7 +189,6 @@ test("requests permission on demand, ranks nearby places, and keeps the precise 
     expect(await page.evaluate(() => JSON.stringify([localStorage, sessionStorage, document.cookie])))
         .not.toMatch(/30\.289151|97\.750301|6014|4112/);
 
-    await page.getByRole("button", { name: "Map", exact: true }).click();
     const map = page.getByRole("region", { name: "Map of discovered places" });
     await expect(page.getByText("Your approximate location")).toBeVisible();
     await map.getByRole("button", { name: "Test Café" }).click();

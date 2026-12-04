@@ -1,0 +1,137 @@
+.discovery-workspace {
+  display: grid;
+  min-width: 0;
+  gap: 0.75rem;
+  padding-block: 0.75rem;
+}
+
+.discovery-sidebar,
+.discovery-results,
+.discovery-map-panel,
+.discovery-map-body {
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.discovery-sidebar {
+  display: flex;
+}
+
+.discovery-search,
+.discovery-results-heading,
+.discovery-toolbar,
+.discovery-message,
+.discovery-credits {
+  padding-inline: 0.75rem;
+}
+
+.discovery-search {
+  flex-shrink: 0;
+  background: var(--color-paper);
+}
+
+.discovery-message {
+  overflow-y: auto;
+  min-height: 0;
+  padding-block: 0.75rem;
+}
+
+.discovery-results {
+  display: flex;
+}
+
+.discovery-results-heading {
+  padding-block: 0.75rem 0.5rem;
+  border-top: 1px solid var(--color-clay);
+}
+
+.discovery-toolbar {
+  position: sticky;
+  top: env(safe-area-inset-top);
+  z-index: 5;
+  padding-block: 0.25rem 0.5rem;
+  border-bottom: 1px solid var(--color-clay);
+  background: white;
+}
+
+.discovery-list {
+  min-height: 0;
+  background: white;
+}
+
+.discovery-credits {
+  padding-block: 0.625rem;
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+}
+
+.discovery-map-panel {
+  background: var(--color-paper);
+  scroll-margin-block: 0.75rem;
+}
+
+.discovery-map-body {
+  flex: none;
+  height: clamp(18rem, 54dvh, 34rem);
+}
+
+@media (width >= 64rem) {
+  .discovery-workspace {
+    grid-template-columns: clamp(22.5rem, 31vw, 27.5rem) minmax(0, 1fr);
+    height: max(36rem, calc(100dvh - var(--toolbar-height)));
+    gap: 0.875rem;
+  }
+
+  .discovery-sidebar {
+    border: 1px solid var(--color-clay);
+    border-radius: 0.5rem;
+    overflow: hidden;
+    background: white;
+  }
+
+  .discovery-search {
+    padding-top: 0.75rem;
+    background: white;
+  }
+
+  .discovery-results {
+    flex: 1;
+  }
+
+  .discovery-toolbar {
+    position: static;
+  }
+
+  .discovery-list {
+    flex: 1;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    scroll-padding-block: 0.25rem;
+  }
+
+  .discovery-credits {
+    border-top: 1px solid var(--color-clay);
+    margin-top: auto;
+  }
+
+  .discovery-map-panel {
+    border-radius: 0.5rem;
+    box-shadow: inset 0 0 0 1px var(--color-clay);
+    background: var(--color-linen);
+  }
+
+  .discovery-map-body {
+    flex: 1;
+    height: auto;
+  }
+}
+
+.discovery-list :focus-visible {
+  outline-offset: -2px;
+}
+
+.studyspace-places-map .leaflet-popup-content {
+  overflow-wrap: anywhere;
+}

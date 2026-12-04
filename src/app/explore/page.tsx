@@ -56,17 +56,11 @@ function SearchUnavailable({ message }: { message: string }) {
 
 export default function ExplorePage({ searchParams }: PageProps<"/explore">) {
     return (
-        <main id="main-content" className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
-            <div className="mb-5 max-w-2xl">
-                <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Explore study spaces</h1>
-                <p className="mt-2 max-w-xl text-[15px] leading-6 text-muted">
-                    Find libraries, cafés, and coworking spaces near a US city or your current location.
-                </p>
-            </div>
-
+        <main id="main-content" className="w-full">
             <CityExplorer />
 
-            <section id="published-directory" aria-labelledby="published-heading" className="mt-8 scroll-mt-6 border-t border-clay pt-6">
+            <section id="published-directory" aria-labelledby="published-heading"
+                className="app-gutters scroll-mt-6 border-t border-clay py-6 sm:py-8">
                 <h2 id="published-heading" className="text-2xl font-semibold tracking-tight sm:text-3xl">StudySpace directory</h2>
                 <p className="mt-1 mb-5 text-sm text-muted">Published listings in San Marcos, Texas, with available source and amenity details.</p>
                 <Suspense
