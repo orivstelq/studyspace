@@ -113,7 +113,7 @@ export function CityExplorer() {
     return (
         <section aria-labelledby="city-search-heading">
             <div className="overflow-hidden rounded-2xl border border-[#ccd6e1] bg-[#eef2f6]">
-                <div className="grid gap-6 p-5 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-end lg:gap-10">
+                <div className="grid gap-4 p-5 sm:gap-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-end lg:gap-10">
                     <form aria-label="Find places by city" onSubmit={submit}>
                         <h2 id="city-search-heading" className="text-xl font-semibold tracking-tight">Search by city</h2>
                         <label htmlFor="discovery-city" className="mt-4 block text-sm font-medium text-ink">US city and state</label>
@@ -136,7 +136,7 @@ export function CityExplorer() {
                         <div className="mt-1 flex flex-wrap gap-2">
                             {suggestions.map((city) => (
                                 <button key={city} type="button" disabled={pending} onClick={() => void search(city)}
-                                    className="min-h-11 rounded-lg border border-[#aab9c9] bg-white px-3 text-sm font-semibold text-harbor transition-colors hover:bg-linen disabled:opacity-70">
+                                    className="min-h-11 rounded-lg border border-[#aab9c9] bg-white px-2 text-sm font-semibold text-harbor transition-colors hover:bg-linen disabled:opacity-70 sm:px-3">
                                     {city}
                                 </button>
                             ))}

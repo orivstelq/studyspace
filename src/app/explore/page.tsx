@@ -56,7 +56,7 @@ function SearchUnavailable({ message }: { message: string }) {
 
 export default function ExplorePage({ searchParams }: PageProps<"/explore">) {
     return (
-        <main id="main-content" className="mx-auto w-full max-w-6xl px-5 py-12 sm:px-8">
+        <main id="main-content" className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-12">
             <div className="mb-7 max-w-2xl">
                 <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Find a space that fits.</h1>
                 <p className="mt-3 max-w-xl leading-7 text-muted">
