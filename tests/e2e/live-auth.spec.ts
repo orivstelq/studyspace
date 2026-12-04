@@ -128,7 +128,7 @@ test("real user and moderator sessions cover review, report, and authorization t
 
         let item = await moderationItem(moderatorPage, submittedBody);
         await item.getByRole("button", { name: "Approve" }).click();
-        await expect(item.getByRole("button", { name: "Approve" })).toHaveCount(0);
+        await expect(item.getByRole("button", { name: "Hide review" })).toBeVisible();
         await pageA.reload();
         await expect(publicReviews(pageA).getByText(submittedBody)).toBeVisible();
 
@@ -156,7 +156,7 @@ test("real user and moderator sessions cover review, report, and authorization t
         await pageA.getByRole("button", { name: "Submit changes" }).click();
         item = await moderationItem(moderatorPage, approvedBody);
         await item.getByRole("button", { name: "Approve" }).click();
-        await expect(item.getByRole("button", { name: "Approve" })).toHaveCount(0);
+        await expect(item.getByRole("button", { name: "Hide review" })).toBeVisible();
         await pageA.reload();
         await expect(publicReviews(pageA).getByText(approvedBody)).toBeVisible();
         await pageA.getByRole("button", { name: "Withdraw review" }).click();
