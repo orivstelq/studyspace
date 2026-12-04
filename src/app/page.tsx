@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function HomePage() {
   return (
-    <main id="main-content" className="mx-auto w-full max-w-6xl px-4 sm:px-8">
+    <main id="main-content" className="mx-auto flex w-full max-w-6xl flex-1 items-center px-4 sm:px-8">
       <section className="max-w-2xl py-14 sm:py-20 lg:py-24">
         <h1 className="max-w-[15ch] text-[clamp(2.5rem,7vw,4.75rem)] leading-[1.04] font-semibold tracking-[-0.045em]">
           Find a place to focus.

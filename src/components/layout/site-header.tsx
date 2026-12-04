@@ -12,8 +12,8 @@ export function SiteHeader() {
                     <span aria-hidden="true" className="grid size-7 place-items-center rounded-md bg-harbor text-sm text-white">S.</span>
                     StudySpace
                 </Link>
-                <nav aria-label="Main navigation" className="ml-auto">
-                    <ul className="flex flex-wrap items-center gap-0.5 sm:gap-2">
+                <nav aria-label="Main navigation" className="ml-auto max-[27rem]:ml-0 max-[27rem]:w-full">
+                    <ul className="flex flex-wrap items-center gap-0.5 max-[27rem]:justify-between sm:gap-2">
                         <Suspense><SiteNavigation /></Suspense>
                         <li>
                             <Suspense fallback={<span className="inline-flex min-h-11 items-center px-2 text-sm text-muted">Account</span>}>

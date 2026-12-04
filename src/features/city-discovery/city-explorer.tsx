@@ -273,22 +273,26 @@ export function CityExplorer() {
                                         onClick={() => { setCategory(key); setSelected(null); }}>{name}</button>
                                 ))}
                             </div>
-                            {!mapFailed && (
-                                <div role="group" aria-label="Results view" className="inline-flex gap-1 rounded-lg border border-control bg-white p-0.5">
-                                    <button type="button" className={segment} aria-pressed={!mapVisible} onClick={() => setMapVisible(false)}>List</button>
-                                    <button type="button" className={segment} aria-pressed={mapVisible} onClick={() => setMapVisible(true)}>Map</button>
-                                </div>
-                            )}
+                            <div className="flex w-full items-center justify-between gap-3 sm:w-auto">
+                                <p role="status" className="text-sm font-medium text-muted tabular-nums">
+                                    {places.length} {places.length === 1 ? "place" : "places"} found
+                                </p>
+                                {!mapFailed && (
+                                    <div role="group" aria-label="Results view" className="inline-flex gap-1 rounded-lg border border-control bg-white p-0.5">
+                                        <button type="button" className={segment} aria-pressed={!mapVisible} onClick={() => setMapVisible(false)}>List</button>
+                                        <button type="button" className={segment} aria-pressed={mapVisible} onClick={() => setMapVisible(true)}>Map</button>
+                                    </div>
+                                )}
+                            </div>
                         </div>
                     )}
-                    <p role="status" className="my-3 text-sm font-medium text-muted tabular-nums">{places.length} {places.length === 1 ? "place" : "places"} found</p>
                     {places.length === 0 ? (
-                        <div className="rounded-lg border border-clay bg-white p-4">
+                        <div role={found.places.length ? undefined : "status"} className="mt-3 rounded-lg border border-clay bg-white p-4">
                             <h3 className="text-lg font-semibold">{found.places.length ? "No places in this category" : "No mapped places found nearby"}</h3>
                             <p className="mt-1 text-sm text-muted">{found.places.length ? "Choose another category or view all places." : "Try a city search or browse the San Marcos directory below."}</p>
                         </div>
                     ) : (
-                        <div className={showMap ? "grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]" : ""}>
+                        <div className={showMap ? "mt-3 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]" : "mt-3"}>
                             {showMap && (
                                 <div className="lg:col-start-2 lg:row-start-1">
                                     <PlacesMap places={places} selected={selected} approximatePosition={nearby?.approximatePosition}
