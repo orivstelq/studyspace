@@ -1,13 +1,11 @@
 import "server-only";
 import { OSM_ID, type CitySearch } from "./input";
+import { EARTH_RADIUS_MILES, METERS_PER_MILE, RADIANS_PER_DEGREE, milesBetween } from "./geo";
 import { readBoundedJson } from "./json";
 import { RADIUS_METERS, type City, type Coordinates, type DiscoveredPlace, type DiscoveryCategory } from "./types";
 
 export const PROVIDER_TIMEOUT = { geocode: 5_000, places: 9_000 } as const;
 export const MAX_PER_CATEGORY = 24;
-const RADIANS_PER_DEGREE = Math.PI / 180;
-const EARTH_RADIUS_MILES = 3958.76;
-const METERS_PER_MILE = 1609.344;
 export type Provider = keyof typeof PROVIDER_TIMEOUT;
 
 export class ProviderError extends Error {
@@ -40,15 +38,8 @@ function osmId(type: unknown, id: unknown) {
     return OSM_ID.test(result) ? result : null;
 }
 
-function milesBetween(a: Coordinates, b: Coordinates) {
-    const rad = RADIANS_PER_DEGREE;
-    const chord = Math.sin((a.lat - b.lat) * rad / 2) ** 2 +
-        Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin((a.lon - b.lon) * rad / 2) ** 2;
-    return EARTH_RADIUS_MILES * 2 * Math.asin(Math.sqrt(Math.min(1, chord)));
-}
-
-function overpassBounds(city: Coordinates) {
-    const angularRadius = RADIUS_METERS / (EARTH_RADIUS_MILES * METERS_PER_MILE);
+function overpassBounds(city: Coordinates, radius: number) {
+    const angularRadius = radius / (EARTH_RADIUS_MILES * METERS_PER_MILE);
     const latitudeDelta = angularRadius / RADIANS_PER_DEGREE;
     const south = Math.max(-90, city.lat - latitudeDelta);
     const north = Math.min(90, city.lat + latitudeDelta);
@@ -138,9 +129,11 @@ export async function findCities(endpoint: string, userAgent: string, input: Cit
         : city);
 }
 
-export async function findPlaces(endpoint: string, userAgent: string, city: City): Promise<DiscoveredPlace[]> {
+export async function findPlaces(endpoint: string, userAgent: string, center: Coordinates,
+    { radius = RADIUS_METERS, withinScope }: { radius?: number; withinScope?: (point: Coordinates) => boolean } = {},
+): Promise<DiscoveredPlace[]> {
     // Overpass filters by bounding box more efficiently. Enforce the circular radius on returned coordinates.
-    const bounds = overpassBounds(city);
+    const bounds = overpassBounds(center, radius);
     const named = '["name"]["disused"!="yes"]["abandoned"!="yes"]';
     const query = [
         "[out:json][timeout:6][maxsize:16777216];",
@@ -167,8 +160,9 @@ export async function findPlaces(endpoint: string, userAgent: string, city: City
         else if (tags.office === "coworking" || tags.amenity === "coworking_space") category = "coworking";
         else continue;
 
-        const distanceMiles = milesBetween(city, point);
-        if (distanceMiles > RADIUS_METERS / METERS_PER_MILE || counts[category] >= MAX_PER_CATEGORY) continue;
+        const distanceMiles = milesBetween(center, point);
+        if (distanceMiles > radius / METERS_PER_MILE || counts[category] >= MAX_PER_CATEGORY ||
+            (withinScope && !withinScope(point))) continue;
         const street = field(tags["addr:street"]);
         const streetAddress = street ? [field(tags["addr:housenumber"], 24), street].filter(Boolean).join(" ") : "";
         const address = [streetAddress, field(tags["addr:city"]), field(tags["addr:state"], 40)].filter(Boolean).join(", ");

@@ -1,7 +1,8 @@
 {
   "git": {
     "deploymentEnabled": {
-      "feat/nationwide-discovery": false
+      "feat/nationwide-discovery": false,
+      "feat/studyspace-v1-2": false
     }
   }
 }

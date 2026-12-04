@@ -1,11 +1,15 @@
 @import "tailwindcss";
 
 @theme inline {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, Menlo, monospace;
+
   --color-harbor: #3F5F86;
   --color-coastal: #6F9FC8;
   --color-linen: #E6E2DA;
   --color-dune: #D8CBB2;
-  --color-clay: #CFC9C3;
+  --color-clay: #D8D5CF;
+  --color-control: #817E78;
 
   --color-paper: #F8F7F4;
   --color-ink: #202C39;
@@ -20,8 +24,17 @@
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
 }
 
 body {
@@ -29,13 +42,6 @@ body {
   background: var(--color-paper);
   color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
-}
-
-button,
-input,
-textarea,
-select {
-  font: inherit;
 }
 
 :focus-visible {
@@ -50,23 +56,45 @@ select {
 .studyspace-map-pin {
   display: grid;
   place-items: center;
+}
+
+.studyspace-map-pin span {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
   border: 2px solid white;
   border-radius: 50%;
   background: #3f5f86;
-  box-shadow: 0 1px 4px #202c3970;
   color: white;
-  font-weight: 700;
+  font-weight: 600;
 }
 
-.studyspace-map-pin--cafe {
-  background: #865137;
+.studyspace-map-pin--cafe span {
+  background: #384552;
 }
 
-.studyspace-map-pin--coworking {
-  background: #386858;
+.studyspace-map-pin--coworking span {
+  background: #525b62;
 }
 
-.studyspace-map-pin--selected {
+.studyspace-map-pin--selected span {
   outline: 3px solid #202c39;
   outline-offset: 2px;
+}
+
+.policy-content a {
+  color: var(--color-harbor);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.studyspace-places-map .leaflet-control-zoom a {
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+}
+
+.studyspace-places-map .leaflet-control-zoom {
+  box-shadow: none;
 }

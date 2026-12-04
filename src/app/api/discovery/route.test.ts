@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "./route";
-import { discoverCity } from "../../../features/city-discovery/search";
+import { discoverCity, discoverNearby } from "../../../features/city-discovery/search";
+import { searchCell } from "../../../features/city-discovery/geo";
 import { ProviderError } from "../../../features/city-discovery/provider";
 import { enforceRateLimit } from "../../../lib/security/rate-limit";
 
 vi.mock("server-only", () => ({}));
-vi.mock("../../../features/city-discovery/search", () => ({ discoverCity: vi.fn() }));
+vi.mock("../../../features/city-discovery/search", () => ({ discoverCity: vi.fn(), discoverNearby: vi.fn() }));
 vi.mock("../../../lib/security/rate-limit", () => ({
     clientAddress: () => "caller",
     enforceRateLimit: vi.fn(),
@@ -55,5 +56,24 @@ describe("city discovery POST", () => {
         expect(busy.headers.get("Retry-After")).toBe("60");
         expect(await busy.json()).toEqual({ status: "busy" });
         expect(await (await POST(request({ query: "Austin" }))).json()).toEqual({ status: "unavailable" });
+    });
+});
+
+describe("nearby discovery POST", () => {
+    it("uses the city rate limit and sends only a coarse US cell to discovery", async () => {
+        const nearby = searchCell({ lat: 47.607889, lon: -122.340821 });
+        const discover = vi.mocked(discoverNearby);
+        discover.mockResolvedValue({ status: "nearby-places", places: [], stale: false });
+
+        expect((await POST(request({ nearby: { ...nearby, lon: -122.340821 } }))).status).toBe(400);
+        expect(rateLimit).not.toHaveBeenCalled();
+        expect((await POST(request({ nearby: searchCell({ lat: 49.1, lon: -122 }) }))).status).toBe(400);
+        expect(discover).not.toHaveBeenCalled();
+        const response = await POST(request({ nearby }));
+        expect(response.status).toBe(200);
+        expect(response.headers.get("Cache-Control")).toBe("no-store");
+        expect(await response.json()).toEqual({ status: "nearby-places", places: [], stale: false });
+        expect(discover).toHaveBeenCalledExactlyOnceWith(nearby);
+        expect(rateLimit).toHaveBeenLastCalledWith({ scope: "city-discovery", limit: 12, windowMs: 60_000 }, "caller");
     });
 });

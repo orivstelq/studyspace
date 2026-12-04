@@ -34,6 +34,7 @@ export interface DiscoveredPlace extends Coordinates {
 export type DiscoveryResult =
     | { status: "choose-city"; cities: City[] }
     | { status: "city-not-found" }
-    | { status: "places"; city: City; places: DiscoveredPlace[]; stale: boolean };
+    | { status: "places"; city: City; places: DiscoveredPlace[]; stale: boolean }
+    | { status: "nearby-places"; places: DiscoveredPlace[]; stale: boolean };
 
 export type DiscoveryError = { status: "invalid" | "busy" | "unavailable" };

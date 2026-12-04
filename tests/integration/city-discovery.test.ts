@@ -5,7 +5,8 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vites
 import { PrismaClient } from "../../src/generated/prisma/client";
 import { privateDatabase } from "../../src/lib/db/private-client";
 import { ProviderError } from "../../src/features/city-discovery/provider";
-import { discoverCity } from "../../src/features/city-discovery/search";
+import { discoverCity, discoverNearby } from "../../src/features/city-discovery/search";
+import { searchCell } from "../../src/features/city-discovery/geo";
 import { parseCitySearch } from "../../src/features/city-discovery/input";
 import { getTestDatabaseUrl, type TestDatabaseUrlKey } from "../helpers/test-database";
 
@@ -99,6 +100,45 @@ describe("city discovery storage with PostgreSQL runtime roles", () => {
         });
         await expect(discoverCity(query)).rejects.toBeInstanceOf(ProviderError);
         expect(fetch).toHaveBeenCalledTimes(3);
+    });
+
+    it("shares an Overpass lease, reuses a coarse cell, and serves cached nearby places on timeout", async () => {
+        const cell = searchCell({ lat: 39.801234, lon: -89.649876 });
+        const sameCell = searchCell({ lat: 39.802, lon: -89.648 });
+        expect(sameCell).toEqual(cell);
+        const fetch = vi.fn()
+            .mockResolvedValueOnce(Response.json(result))
+            .mockRejectedValueOnce(new DOMException("Timed out", "TimeoutError"));
+        vi.stubGlobal("fetch", fetch);
+        await expect(discoverNearby(cell)).resolves.toMatchObject({
+            status: "nearby-places", places: [{ name: "City Library" }], stale: false,
+        });
+        await expect(discoverNearby(sameCell)).resolves.toMatchObject({ stale: false });
+        expect(fetch).toHaveBeenCalledTimes(1);
+        const [providerUrl, request] = fetch.mock.calls[0];
+        expect(providerUrl.hostname).toBe("test-overpass.example");
+        expect(request.body.toString()).not.toMatch(/39\.801234|89\.649876/);
+        expect(await admin.rateLimitBucket.findUnique({ where: { key: providers[0] } })).toBeNull();
+
+        await admin.cityDiscoveryCache.updateMany({ data: { freshUntil: new Date(0) } });
+        await expect(discoverNearby(cell)).resolves.toMatchObject({ stale: true });
+        expect(fetch).toHaveBeenCalledTimes(1); // The shared Overpass cooldown is still active.
+        await admin.rateLimitBucket.update({ where: { key: providers[1] }, data: { resetAt: new Date(0) } });
+        await expect(discoverNearby(cell)).resolves.toMatchObject({ status: "nearby-places", stale: true });
+        expect(fetch).toHaveBeenCalledTimes(2);
+    });
+
+    it("keeps nearby places inside the US when an Overpass area crosses the border", async () => {
+        const library = (id: number, name: string, lat: number, lon: number) => ({
+            type: "node", id, lat, lon, tags: { amenity: "library", name },
+        });
+        vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ elements: [
+            library(501, "Detroit library", 42.33, -83.05),
+            library(502, "Windsor library", 42.308, -83.025),
+        ] })));
+        await expect(discoverNearby(searchCell({ lat: 42.33, lon: -83.05 }))).resolves.toMatchObject({
+            status: "nearby-places", places: [{ name: "Detroit library" }], stale: false,
+        });
     });
 
     it("caches a city miss and limits storage privileges", async () => {
