@@ -323,3 +323,11 @@ model RateLimitBucket {
 
   @@index([resetAt])
 }
+
+model CityDiscoveryCache {
+  slot       Int      @id @db.SmallInt
+  key        String   @db.VarChar(64)
+  payload    Json
+  freshUntil DateTime
+  expiresAt  DateTime
+}

@@ -5,6 +5,9 @@ import {
     verifyMigrationHistory,
 } from "../../scripts/staging/phase17-rollout.mjs";
 
+const phase17Chain = () => readLocalMigrations()
+    .filter(({ name }) => name <= "20261110190000_add_lifecycle_retention_cleanup");
+
 const approvedCommit = "a".repeat(40);
 const parentHost = "ep-parent-staging.us-east-2.aws.neon.tech";
 
@@ -75,7 +78,7 @@ describe("Phase 17 staging rollout guard", () => {
     });
 
     it("permits exactly the five reviewed Phase 17 migrations before rollout", () => {
-        const local = readLocalMigrations();
+        const local = phase17Chain();
         const applied = local.slice(0, 10).map((migration) => ({
             migration_name: migration.name,
             checksum: migration.checksum,
@@ -91,8 +94,13 @@ describe("Phase 17 staging rollout guard", () => {
         })), "after")).toEqual([]);
     });
 
+    it("rejects running the Phase 17 rollout from a checkout containing later migrations", () => {
+        expect(() => verifyMigrationHistory(readLocalMigrations(), [], "before"))
+            .toThrow(/reviewed 15-migration chain/);
+    });
+
     it("rejects failed, reordered, extra, or checksum-mismatched histories", () => {
-        const local = readLocalMigrations();
+        const local = phase17Chain();
         const baseline = local.slice(0, 10).map((migration) => ({
             migration_name: migration.name,
             checksum: migration.checksum,
@@ -110,7 +118,7 @@ describe("Phase 17 staging rollout guard", () => {
     });
 
     it("resumes only from a checksum-valid prefix of the reviewed Phase 17 set", () => {
-        const local = readLocalMigrations();
+        const local = phase17Chain();
         const applied = local.slice(0, 13).map((migration) => ({
             migration_name: migration.name,
             checksum: migration.checksum,

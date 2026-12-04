@@ -36,3 +36,6 @@ GRANT EXECUTE ON FUNCTION public.cleanup_expired_rate_limit_buckets(INTEGER) TO 
 REVOKE ALL ON FUNCTION public.cleanup_expired_lifecycle_records(INTEGER) FROM PUBLIC, studyspace_app, studyspace_saved, studyspace_maintenance;
 GRANT EXECUTE ON FUNCTION public.cleanup_expired_lifecycle_records(INTEGER) TO studyspace_maintenance;
 COMMIT;
+
+REVOKE ALL ON TABLE "CityDiscoveryCache" FROM PUBLIC, studyspace_app, studyspace_saved, studyspace_maintenance;
+GRANT SELECT, INSERT, UPDATE ON TABLE "CityDiscoveryCache" TO studyspace_saved;
