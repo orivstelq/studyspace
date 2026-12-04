@@ -115,10 +115,13 @@ test("real user and moderator sessions cover review, report, and authorization t
         await pageA.getByRole("button", { name: /Submit (review|changes)/ }).click();
         await expect(pageA.getByRole("status")).toHaveText("Review submitted for moderator approval.");
 
-        const publicPage = await browser.newPage({ baseURL });
+        const publicContext = await browser.newContext({ baseURL, storageState: { cookies: [], origins: [] } });
+        contexts.push(publicContext);
+        const publicPage = await publicContext.newPage();
         await publicPage.goto(`/spaces/${spaceSlug}`);
+        await expect(publicPage.getByRole("link", { name: "Sign in to review or report" })).toBeVisible();
         await expect(publicPage.getByText(submittedBody)).toHaveCount(0);
-        await publicPage.close();
+        await publicContext.close();
 
         await pageB.goto("/admin");
         await expect(pageB.getByRole("heading", { name: "This page is unavailable" })).toBeVisible();
@@ -129,11 +132,12 @@ test("real user and moderator sessions cover review, report, and authorization t
         await pageA.reload();
         await expect(publicReviews(pageA).getByText(submittedBody)).toBeVisible();
 
-        await pageA.locator("details").filter({ hasText: "Report this listing" }).getByText("Report this listing", { exact: true }).click();
-        await pageA.getByLabel("Reason").selectOption("INACCURATE");
-        await pageA.getByLabel("Details (optional)").fill(reportDetails);
-        await pageA.getByRole("button", { name: "Send private report" }).click();
-        await expect(pageA.getByRole("status")).toHaveText("Report submitted privately to moderators.");
+        const listingReport = pageA.locator("details").filter({ hasText: "Report this listing" });
+        await listingReport.getByText("Report this listing", { exact: true }).click();
+        await listingReport.getByLabel("Reason").selectOption("INACCURATE");
+        await listingReport.getByLabel("Details (optional)").fill(reportDetails);
+        await listingReport.getByRole("button", { name: "Send private report" }).click();
+        await expect(listingReport.getByRole("status")).toHaveText("Report submitted privately to moderators.");
         await expect(pageB.getByText(reportDetails)).toHaveCount(0);
         item = await moderationItem(moderatorPage, reportDetails);
         await item.getByRole("button", { name: "Resolve report" }).click();
