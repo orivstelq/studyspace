@@ -20,8 +20,8 @@ export default function HomePage() {
           </Link>
         </div>
         <div aria-hidden="true" className="hidden min-h-[min(54dvh,35rem)] place-items-center border-l border-clay md:grid">
-          <Image src="/brand/symbol.svg" width={314} height={423} alt="" unoptimized
-            className="h-auto w-[clamp(9rem,17vw,18rem)]" />
+          <Image src="/brand/symbol.svg" width={244} height={176} alt="" unoptimized
+            className="h-auto w-[clamp(11rem,22vw,23rem)] max-w-[78%]" />
         </div>
       </section>
     </main>

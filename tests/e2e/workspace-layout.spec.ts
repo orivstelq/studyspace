@@ -20,10 +20,26 @@ for (const width of [390, 768, 1280, 1440, 1920]) {
         await page.goto("/");
         const header = page.getByRole("banner");
         expect((await header.boundingBox())?.width).toBe(width);
-        const brand = header.getByRole("link", { name: "StudySpace home" }).locator("img");
+        const lockup = header.getByRole("link", { name: "StudySpace home" });
+        await expect(lockup).toHaveText("StudySpace");
+        const brand = lockup.locator("img");
         await expect(brand).toHaveAttribute("src", "/brand/symbol.svg");
-        expect(await brand.evaluate((img: HTMLImageElement) => [img.complete, img.naturalWidth > 0])).toEqual([true, true]);
+        expect(await brand.evaluate(async (img: HTMLImageElement) => {
+            await img.decode();
+            return img.naturalWidth > img.naturalHeight;
+        })).toBe(true);
         await expect(page.getByRole("heading", { name: "Find a place to focus." })).toBeVisible();
+        const heroMark = page.getByRole("main").locator('img[src="/brand/symbol.svg"]');
+        if (width >= 768) {
+            await expect(heroMark).toBeVisible();
+            expect(await heroMark.evaluate(async (img: HTMLImageElement) => {
+                await img.decode();
+                return img.naturalWidth > img.naturalHeight;
+            })).toBe(true);
+        } else {
+            await expect(heroMark).toBeHidden();
+        }
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
         await page.getByRole("link", { name: "Explore study spaces" }).click();
         await page.getByLabel("US city and state").fill("Austin, TX");
         await page.getByRole("button", { name: "Find places" }).click();
@@ -62,7 +78,7 @@ for (const width of [390, 768, 1280, 1440, 1920]) {
     });
 }
 
-test("serves branded metadata and preserves the bookmark and page gap at small sizes", async ({ page }) => {
+test("serves the open book, transparent pages, and blue bookmark at small sizes", async ({ page }) => {
     await page.goto("/");
     const links = page.locator('head link[rel="icon"], head link[rel="apple-touch-icon"]');
     const icons = await links.evaluateAll((nodes) => nodes.map((link) => ({
@@ -71,25 +87,45 @@ test("serves branded metadata and preserves the bookmark and page gap at small s
     expect(icons.map(({ size }) => size)).toEqual(expect.arrayContaining(["any", "180x180", "192x192", "512x512"]));
     for (const { href } of icons) expect((await page.request.get(href)).ok()).toBe(true);
 
-    const trace = await page.evaluate(async () => {
-        const mark = new Image();
-        mark.src = "/brand/symbol.svg";
-        await mark.decode();
-        for (const size of [16, 24, 32, 48, 128]) {
-            const canvas = document.createElement("canvas");
-            canvas.width = canvas.height = size;
-            const context = canvas.getContext("2d")!;
-            const width = size * 314 / 423;
-            const inset = (size - width) / 2;
-            context.drawImage(mark, inset, 0, width, size);
-            const alpha = (x: number, y: number) => context.getImageData(Math.floor(x), Math.floor(y), 1, 1).data[3];
-            if (alpha(inset + width * 0.3, size * 0.4) < 200 ||
-                alpha(inset + width * 0.9, size * 0.4) < 200 ||
-                alpha(inset + width * 0.75, size * 0.4) >= 128 ||
-                alpha(inset + width * 0.32, size * 0.935) < 200 ||
-                alpha(inset + width * 0.65, size * 0.965) > 10) return { size, recognizable: false };
+    for (const variant of ["", "-dark", "-ink", "-white"]) {
+        const response = await page.request.get(`/brand/logo${variant}.svg`);
+        expect(response.ok()).toBe(true);
+        expect(await response.text()).toMatch(/<text[^>]+font-family="[^"]+system-ui[^"]*"[^>]*>StudySpace<\/text>/);
+    }
+
+    const favicon = icons.find(({ size }) => size === "any");
+    expect(favicon).toBeDefined();
+    const trace = await page.evaluate(async ({ favicon, pngs }) => {
+        const aspect = 176 / 244;
+        const marks = [
+            { href: "/brand/symbol.svg", left: 0, top: (1 - aspect) / 2, width: 1, height: aspect },
+            { href: favicon, left: 1.125 / 48, top: 7.5 / 48, width: 45.75 / 48, height: 33 / 48 },
+            ...pngs.map((href) => ({ href, left: 0.1, top: (1 - 0.8 * aspect) / 2, width: 0.8, height: 0.8 * aspect })),
+        ];
+        for (const [index, { href, left, top, width, height }] of marks.entries()) {
+            const mark = new Image();
+            mark.src = href;
+            await mark.decode();
+            for (const size of index < 2 ? [16, 24, 32, 48, 128] : [mark.naturalWidth]) {
+                const canvas = document.createElement("canvas");
+                canvas.width = canvas.height = size;
+                const context = canvas.getContext("2d")!;
+                const imageHeight = size * mark.naturalHeight / mark.naturalWidth;
+                context.drawImage(mark, 0, (size - imageHeight) / 2, size, imageHeight);
+                const pixel = (x: number, y: number) => context.getImageData(
+                    Math.floor((left + x * width) * size), Math.floor((top + y * height) * size), 1, 1,
+                ).data;
+                const [spineR, spineG, spineB, spineAlpha] = pixel(0.49, 0.6);
+                const [bookmarkR, , bookmarkB, bookmarkAlpha] = pixel(0.76, 0.22);
+                const pageA = pixel(0.27, 0.55);
+                const pageB = pixel(0.74, 0.55);
+                const pageColor = (sample: Uint8ClampedArray) => index < 2 ? sample[3] < 15 : sample[0] > 250;
+                if (spineAlpha < 180 || Math.max(spineR, spineG, spineB) > 120 ||
+                    bookmarkAlpha < 180 || bookmarkB - bookmarkR < 55 ||
+                    !pageColor(pageA) || !pageColor(pageB)) return { href, size, recognizable: false };
+            }
         }
         return { recognizable: true };
-    });
+    }, { favicon: favicon!.href, pngs: icons.filter(({ size }) => size !== "any").map(({ href }) => href) });
     expect(trace).toEqual({ recognizable: true });
 });

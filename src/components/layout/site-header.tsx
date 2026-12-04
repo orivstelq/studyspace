@@ -8,9 +8,9 @@ export function SiteHeader() {
     return (
         <header className="app-header border-b border-clay bg-white">
             <div className="app-gutters flex min-h-[calc(var(--toolbar-height)-1px)] w-full flex-wrap items-center justify-between gap-x-3 py-1">
-                <Link href="/" className="inline-flex min-h-11 shrink-0 items-center gap-2.5 text-lg font-semibold tracking-tight"
+                <Link href="/" className="inline-flex min-h-11 shrink-0 items-center gap-2 text-lg font-semibold tracking-tight"
                     aria-label="StudySpace home">
-                    <Image src="/brand/symbol.svg" alt="" width={18} height={24} unoptimized className="h-6 w-auto" />
+                    <Image src="/brand/symbol.svg" alt="" width={244} height={176} unoptimized className="h-6 w-auto" />
                     StudySpace
                 </Link>
                 <nav aria-label="Main navigation" className="ml-auto max-[27rem]:ml-0 max-[27rem]:w-full">
