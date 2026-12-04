@@ -15,7 +15,7 @@ export async function discoverCity(input: CitySearch): Promise<DiscoveryResult> 
     if (!userAgent) throw new ProviderError();
 
     const geocoder = endpoint(process.env.DISCOVERY_NOMINATIM_URL, "https://nominatim.openstreetmap.org/search");
-    const overpass = endpoint(process.env.DISCOVERY_OVERPASS_URL, "https://overpass.private.coffee/api/interpreter");
+    const overpass = endpoint(process.env.DISCOVERY_OVERPASS_URL, "https://ovp.dresel.systems/api-na/interpreter");
     const geocode = await cachedProvider(
         "geocode",
         JSON.stringify([geocoder, input.city.toLocaleLowerCase("en-US"), input.region]),

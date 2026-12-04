@@ -59,7 +59,14 @@ describe("OSM providers", () => {
         expect(fetch.mock.calls[0][0].searchParams.get("state")).toBe(region);
         expect(fetch.mock.calls[0][1].headers["User-Agent"]).toBe(agent);
         const query = fetch.mock.calls[1][1].body.get("data");
-        expect(query).toContain("(around:8000,");
+        const bounds = [...query.matchAll(/nwr\(([^)]+)\)/g)].map((match) => match[1]);
+        expect(bounds).toHaveLength(4);
+        expect(new Set(bounds).size).toBe(1);
+        const [south, west, north, east] = bounds[0].split(",").map(Number);
+        expect(lat - south).toBeCloseTo(0.072, 3);
+        expect(north - lat).toBeCloseTo(0.072, 3);
+        expect(east - lon).toBeCloseTo(lon - west, 5);
+        expect(east).toBeGreaterThan(lon);
         expect(query.match(/out center qt 24;/g)).toHaveLength(3);
         expect(query).toContain("[timeout:6][maxsize:16777216]");
     });
@@ -83,12 +90,26 @@ describe("OSM providers", () => {
             valid, valid,
             { ...valid, id: 2, lat: null }, { ...valid, id: 3, lon: -96.5 },
             { ...valid, id: 4, tags: { name: "Store", amenity: "marketplace" } },
+            { ...valid, id: 5, lat: 30.065, lon: -97.075 },
         ] })));
         const city = { id: "relation/1", name: "Austin", label: "Austin, Texas", lat: 30, lon: -97 };
         expect(await findPlaces(overpass, agent, city)).toEqual([{
             id: "node/1", name: "Library", lat: 30, lon: -97, category: "library", address: null,
             distanceMiles: 0, sourceUrl: "https://www.openstreetmap.org/node/1", website: null,
         }]);
+    });
+
+    it("keeps the bounding box narrow and the radius filter accurate across the antimeridian", async () => {
+        const fetch = vi.fn().mockResolvedValue(Response.json({ elements: [
+            { type: "node", id: 1, lat: 52, lon: -179.99, tags: { name: "Library", amenity: "library" } },
+        ] }));
+        vi.stubGlobal("fetch", fetch);
+        const city = { id: "node/2", name: "Test", label: "Test, Alaska", lat: 52, lon: 179.99 };
+        await expect(findPlaces(overpass, agent, city)).resolves.toMatchObject([{ name: "Library" }]);
+        const query = fetch.mock.calls[0][1].body.get("data") as string;
+        const [, west, , east] = query.match(/nwr\(([^)]+)\)/)![1].split(",").map(Number);
+        expect(west).toBeGreaterThan(179);
+        expect(east).toBeLessThan(-179);
     });
 
     it("treats empty results as successful, and rejects partial or oversized responses", async () => {

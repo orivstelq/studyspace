@@ -75,11 +75,16 @@ describe("city discovery storage with PostgreSQL runtime roles", () => {
         expect(await admin.cityDiscoveryCache.count()).toBe(2);
     });
 
-    it("serves retained results on upstream failure, then returns a busy or unavailable response when they expire", async () => {
+    it.each([
+        { failure: "rate limit", response: () => new Response(null, { status: 429, headers: { "Retry-After": "40" } }), delayMs: 40_000 },
+        { failure: "HTML error with HTTP 200", response: () => new Response("<html>Runtime error: database socket unavailable</html>", {
+            headers: { "Content-Type": "text/html" },
+        }), delayMs: 5_000 },
+    ])("serves retained results after upstream $failure, and drops them when they expire", async ({ response, delayMs }) => {
         const fetch = vi.fn()
             .mockResolvedValueOnce(Response.json([cityRow(101, "Illinois")]))
             .mockResolvedValueOnce(Response.json(result))
-            .mockResolvedValueOnce(new Response(null, { status: 429, headers: { "Retry-After": "40" } }));
+            .mockResolvedValueOnce(response());
         vi.stubGlobal("fetch", fetch);
         await discoverCity(query);
         await admin.cityDiscoveryCache.updateMany({
@@ -88,7 +93,7 @@ describe("city discovery storage with PostgreSQL runtime roles", () => {
         await admin.rateLimitBucket.update({ where: { key: providers[1] }, data: { resetAt: new Date(0) } });
         await expect(discoverCity(query)).resolves.toMatchObject({ status: "places", stale: true, places: [{ name: "City Library" }] });
         const placesLease = await admin.rateLimitBucket.findUniqueOrThrow({ where: { key: providers[1] } });
-        expect(placesLease.resetAt.getTime() - placesLease.updatedAt.getTime()).toBeCloseTo(40_000, -1);
+        expect(placesLease.resetAt.getTime() - placesLease.updatedAt.getTime()).toBeCloseTo(delayMs, -1);
         await admin.cityDiscoveryCache.updateMany({
             where: { slot: { gte: 1024 } }, data: { expiresAt: new Date(0) },
         });

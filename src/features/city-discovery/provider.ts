@@ -5,6 +5,9 @@ import { RADIUS_METERS, type City, type Coordinates, type DiscoveredPlace, type 
 
 export const PROVIDER_TIMEOUT = { geocode: 5_000, places: 9_000 } as const;
 export const MAX_PER_CATEGORY = 24;
+const RADIANS_PER_DEGREE = Math.PI / 180;
+const EARTH_RADIUS_MILES = 3958.76;
+const METERS_PER_MILE = 1609.344;
 export type Provider = keyof typeof PROVIDER_TIMEOUT;
 
 export class ProviderError extends Error {
@@ -38,10 +41,25 @@ function osmId(type: unknown, id: unknown) {
 }
 
 function milesBetween(a: Coordinates, b: Coordinates) {
-    const rad = Math.PI / 180;
+    const rad = RADIANS_PER_DEGREE;
     const chord = Math.sin((a.lat - b.lat) * rad / 2) ** 2 +
         Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin((a.lon - b.lon) * rad / 2) ** 2;
-    return 3958.76 * 2 * Math.asin(Math.sqrt(Math.min(1, chord)));
+    return EARTH_RADIUS_MILES * 2 * Math.asin(Math.sqrt(Math.min(1, chord)));
+}
+
+function overpassBounds(city: Coordinates) {
+    const angularRadius = RADIUS_METERS / (EARTH_RADIUS_MILES * METERS_PER_MILE);
+    const latitudeDelta = angularRadius / RADIANS_PER_DEGREE;
+    const south = Math.max(-90, city.lat - latitudeDelta);
+    const north = Math.min(90, city.lat + latitudeDelta);
+    if (south === -90 || north === 90) return `(${south},-180,${north},180)`;
+
+    const longitudeDelta = Math.asin(Math.sin(angularRadius) / Math.cos(city.lat * RADIANS_PER_DEGREE)) /
+        RADIANS_PER_DEGREE;
+    const wrapLongitude = (lon: number) => ((lon + 540) % 360) - 180;
+    const west = wrapLongitude(city.lon - longitudeDelta);
+    const east = wrapLongitude(city.lon + longitudeDelta);
+    return `(${[south, west, north, east].map((value) => value.toFixed(6)).join(",")})`;
 }
 
 function website(value: unknown) {
@@ -121,13 +139,14 @@ export async function findCities(endpoint: string, userAgent: string, input: Cit
 }
 
 export async function findPlaces(endpoint: string, userAgent: string, city: City): Promise<DiscoveredPlace[]> {
-    const around = `(around:${RADIUS_METERS},${city.lat.toFixed(5)},${city.lon.toFixed(5)})`;
+    // Overpass filters by bounding box more efficiently. Enforce the circular radius on returned coordinates.
+    const bounds = overpassBounds(city);
     const named = '["name"]["disused"!="yes"]["abandoned"!="yes"]';
     const query = [
         "[out:json][timeout:6][maxsize:16777216];",
-        `nwr${around}["amenity"="library"]${named}; out center qt ${MAX_PER_CATEGORY};`,
-        `nwr${around}["amenity"="cafe"]${named}; out center qt ${MAX_PER_CATEGORY};`,
-        `(nwr${around}["office"="coworking"]${named}; nwr${around}["amenity"="coworking_space"]${named};); out center qt ${MAX_PER_CATEGORY};`,
+        `nwr${bounds}["amenity"="library"]${named}; out center qt ${MAX_PER_CATEGORY};`,
+        `nwr${bounds}["amenity"="cafe"]${named}; out center qt ${MAX_PER_CATEGORY};`,
+        `(nwr${bounds}["office"="coworking"]${named}; nwr${bounds}["amenity"="coworking_space"]${named};); out center qt ${MAX_PER_CATEGORY};`,
     ].join("\n");
     const data = record(await providerJson("places", new URL(endpoint), userAgent, new URLSearchParams({ data: query })));
     // Overpass can return HTTP 200 with a remark and incomplete results.
@@ -149,7 +168,7 @@ export async function findPlaces(endpoint: string, userAgent: string, city: City
         else continue;
 
         const distanceMiles = milesBetween(city, point);
-        if (distanceMiles > RADIUS_METERS / 1609.344 || counts[category] >= MAX_PER_CATEGORY) continue;
+        if (distanceMiles > RADIUS_METERS / METERS_PER_MILE || counts[category] >= MAX_PER_CATEGORY) continue;
         const street = field(tags["addr:street"]);
         const streetAddress = street ? [field(tags["addr:housenumber"], 24), street].filter(Boolean).join(" ") : "";
         const address = [streetAddress, field(tags["addr:city"]), field(tags["addr:state"], 40)].filter(Boolean).join(", ");
