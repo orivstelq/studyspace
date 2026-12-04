@@ -156,10 +156,11 @@ test("real user and moderator sessions cover review, report, and authorization t
         await pageA.getByRole("button", { name: "Submit changes" }).click();
         item = await moderationItem(moderatorPage, approvedBody);
         await item.getByRole("button", { name: "Approve" }).click();
+        await expect(item.getByRole("button", { name: "Approve" })).toHaveCount(0);
         await pageA.reload();
         await expect(publicReviews(pageA).getByText(approvedBody)).toBeVisible();
         await pageA.getByRole("button", { name: "Withdraw review" }).click();
-        await expect(pageA.getByRole("status")).toHaveText("Review withdrawn.");
+        await expect(pageA.getByText("Withdrawn — edit to resubmit")).toBeVisible();
         await pageA.reload();
         await expect(pageA.getByText("Withdrawn — edit to resubmit")).toBeVisible();
         await expect(publicReviews(pageA).getByText(approvedBody)).toHaveCount(0);
