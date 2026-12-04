@@ -25,7 +25,12 @@ export function ProfileForm({ preferences }: { preferences: ProfilePreferences }
     const [selection, setSelection] = useState(preferences);
 
     return (
-        <form action={action} className="mt-8 rounded-2xl border border-clay bg-white p-6 sm:p-8">
+        <form
+            action={action}
+            // Keep the controlled preferences visible after the server action saves them.
+            onReset={(event) => event.preventDefault()}
+            className="mt-8 rounded-2xl border border-clay bg-white p-6 sm:p-8"
+        >
             <label htmlFor="preferred-category" className="block text-sm font-semibold">Preferred space type</label>
             <select
                 id="preferred-category"

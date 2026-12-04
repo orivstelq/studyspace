@@ -48,8 +48,10 @@ test("two real accounts keep Saved and Profile data isolated and persistent", as
         const pageA = await userA.newPage();
         await pageA.goto(`/spaces/${spaceSlug}`);
         const saveButton = pageA.getByRole("button", { name: `Save space: ${spaceName}` });
+        const removeButton = pageA.getByRole("button", { name: `Remove from Saved: ${spaceName}` });
+        await expect(saveButton.or(removeButton)).toBeVisible();
         if (await saveButton.isVisible()) await saveButton.click();
-        await expect(pageA.getByRole("button", { name: `Remove from Saved: ${spaceName}` })).toBeVisible();
+        await expect(removeButton).toBeVisible();
 
         await pageA.goto("/profile");
         await pageA.getByLabel("Preferred space type").selectOption("coworking");
@@ -109,7 +111,7 @@ test("real user and moderator sessions cover review, report, and authorization t
         const moderatorPage = await moderator.newPage();
 
         await pageA.goto(`/spaces/${spaceSlug}`);
-        await pageA.getByLabel("Review").fill(submittedBody);
+        await pageA.getByRole("textbox", { name: "Review", exact: true }).fill(submittedBody);
         await pageA.getByRole("button", { name: /Submit (review|changes)/ }).click();
         await expect(pageA.getByRole("status")).toHaveText("Review submitted for moderator approval.");
 
@@ -137,7 +139,7 @@ test("real user and moderator sessions cover review, report, and authorization t
         await item.getByRole("button", { name: "Resolve report" }).click();
         await expect(moderatorPage.getByText(reportDetails)).toHaveCount(0);
 
-        await pageA.getByLabel("Review").fill(rejectedBody);
+        await pageA.getByRole("textbox", { name: "Review", exact: true }).fill(rejectedBody);
         await pageA.getByRole("button", { name: "Submit changes" }).click();
         await expect(pageA.getByText("Pending moderator approval")).toBeVisible();
         item = await moderationItem(moderatorPage, rejectedBody);
@@ -146,7 +148,7 @@ test("real user and moderator sessions cover review, report, and authorization t
         await pageA.reload();
         await expect(pageA.getByText("Rejected — edit to resubmit")).toBeVisible();
 
-        await pageA.getByLabel("Review").fill(approvedBody);
+        await pageA.getByRole("textbox", { name: "Review", exact: true }).fill(approvedBody);
         await pageA.getByRole("button", { name: "Submit changes" }).click();
         item = await moderationItem(moderatorPage, approvedBody);
         await item.getByRole("button", { name: "Approve" }).click();
