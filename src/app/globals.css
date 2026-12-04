@@ -6,18 +6,20 @@
 
   --color-harbor: #3F5F86;
   --color-coastal: #6F9FC8;
-  --color-linen: #E6E2DA;
+  --color-linen: #E9EDF1;
   --color-dune: #D8CBB2;
-  --color-clay: #D8D5CF;
-  --color-control: #817E78;
+  --color-clay: #D8DDE3;
+  --color-control: #77818C;
 
-  --color-paper: #F8F7F4;
+  --color-paper: #F8F9FA;
   --color-ink: #202C39;
   --color-muted: #526171;
 }
 
 :root {
   color-scheme: light;
+  --app-gutter: clamp(1rem, 2.1vw, 2rem);
+  --toolbar-height: 4rem;
 }
 
 * {
@@ -44,7 +46,7 @@ body {
 }
 
 ::selection {
-  background: #D8CBB2;
+  background: #DCE7F2;
   color: #202C39;
 }
 .studyspace-map-pin {
@@ -101,4 +103,17 @@ body {
 .studyspace-places-map .leaflet-popup-content-wrapper {
   border: 1px solid var(--color-clay);
   border-radius: 6px;
+}
+
+
+.app-gutters {
+  padding-inline: max(var(--app-gutter), env(safe-area-inset-left)) max(var(--app-gutter), env(safe-area-inset-right));
+}
+
+.app-header {
+  padding-top: env(safe-area-inset-top);
+}
+
+.app-footer {
+  padding-bottom: env(safe-area-inset-bottom);
 }

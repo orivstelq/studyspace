@@ -2,8 +2,8 @@ import Link from "next/link";
 
 export function SiteFooter() {
     return (
-        <footer className="mt-auto border-t border-clay bg-paper">
-            <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-x-4 px-4 text-sm sm:px-8">
+        <footer className="app-footer mt-auto border-t border-clay bg-paper">
+            <div className="app-gutters flex min-h-14 w-full flex-wrap items-center justify-between gap-x-4 text-sm">
                 <p className="font-medium">StudySpace</p>
                 <nav aria-label="Legal">
                     <ul className="flex gap-2">

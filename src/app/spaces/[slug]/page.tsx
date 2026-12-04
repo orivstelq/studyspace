@@ -62,15 +62,15 @@ async function SpaceDetailsContent({
     const sourceUrl = publicSourceUrl(record.sourceUrl);
 
     return (
-        <main id="main-content" className="mx-auto w-full max-w-5xl wrap-anywhere px-5 py-12 sm:px-8">
+        <main id="main-content" className="app-gutters mx-auto w-full max-w-[76rem] py-6 wrap-anywhere sm:py-8">
             <Link
                 href="/explore"
-                className="text-sm font-semibold text-harbor hover:underline"
+                className="inline-flex min-h-11 items-center text-sm font-medium text-harbor hover:underline"
             >
                 ← Back to Explore
             </Link>
 
-            <div className="mt-10">
+            <div className="mt-4">
                 <span className="rounded-full bg-linen px-3 py-2 text-xs font-semibold capitalize text-harbor">
                     {space.category}
                 </span>
@@ -89,17 +89,17 @@ async function SpaceDetailsContent({
                 </div>
             </div>
 
-            <div className="mt-10 grid gap-8 md:grid-cols-[2fr_1fr]">
-                <section className="rounded-2xl border border-clay bg-white p-7">
+            <div className="mt-6 grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_minmax(15rem,.48fr)]">
+                <section className="rounded-lg border border-clay bg-white p-5 sm:p-6">
                     <h2 className="text-xl font-semibold">
                         About this space
                     </h2>
 
-                    <p className="mt-5 leading-8 text-muted">
+                    <p className="mt-3 max-w-[66ch] leading-7 text-muted">
                         {space.description}
                     </p>
 
-                    <h2 className="mt-10 text-xl font-semibold">
+                    <h2 className="mt-6 text-xl font-semibold">
                         Amenities
                     </h2>
 
@@ -121,7 +121,7 @@ async function SpaceDetailsContent({
                     )}
                 </section>
 
-                <aside className="self-start rounded-2xl border border-clay bg-linen/50 p-6">
+                <aside className="self-start rounded-lg border border-clay bg-white p-5">
                     <h2 className="text-lg font-semibold">
                         Listing information
                     </h2>
@@ -168,7 +168,7 @@ export default function SpaceDetailsPage({
                 <main
                     id="main-content"
                     role="status"
-                    className="mx-auto max-w-5xl px-5 py-12 text-muted sm:px-8"
+                    className="app-gutters mx-auto w-full max-w-[76rem] py-8 text-muted"
                 >
                     Loading study space details…
                 </main>
