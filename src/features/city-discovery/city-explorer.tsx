@@ -153,8 +153,8 @@ export function CityExplorer() {
 
             {pending && <p role="status" className="mt-4 rounded-xl border border-clay bg-white p-6">Looking for places near {submitted}…</p>}
             {result?.status === "choose-city" && (
-                <div className="mt-4 rounded-xl border border-clay bg-white p-6">
-                    <h2 className="text-xl font-semibold" role="status">Which city did you mean?</h2>
+                <div className="mt-4 rounded-xl border border-clay bg-white p-6" role="status">
+                    <h2 className="text-xl font-semibold">Which city did you mean?</h2>
                     <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                         {result.cities.map((city) => (
                             <li key={city.id}>

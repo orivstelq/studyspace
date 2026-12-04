@@ -14,7 +14,8 @@ Account-wide deletion is not currently offered and is not advertised as a releas
 
 ## Features
 
-- Responsive public directory with search, category and amenity filters
+- Nationwide US city discovery with OpenStreetMap listings, category filters, and a Leaflet map
+- Responsive published directory with search, category and amenity filters
 - Published listing details with source and verification information
 - Auth0 sign-in, sign-out, revocable server-side sessions, and account identity display
 - Account-isolated Saved listings and study preferences
@@ -49,7 +50,7 @@ npm run dev
 
 Create separate `studyspace_dev` and `studyspace_test` databases. `DIRECT_URL` must use the migration owner. `DATABASE_URL` and `FAVORITES_DATABASE_URL` must use separate non-owner runtime logins inheriting only `studyspace_app` and `studyspace_saved`, respectively. Keep all real credentials in the ignored local `.env`; the committed example contains placeholders only.
 
-The directory starts empty. [LISTINGS.md](docs/LISTINGS.md) explains how to load the two reviewed San Marcos listings.
+The directory starts empty. [LISTINGS.md](docs/LISTINGS.md) explains how to load the two reviewed San Marcos listings. Set `DISCOVERY_USER_AGENT` to enable nationwide discovery. [City discovery setup and rollout](docs/NATIONWIDE_DISCOVERY.md)
 
 ### Authentication
 

@@ -38,6 +38,7 @@ export default function PlacesMap({ places, selected, onSelect, onTilesUnavailab
             if (!container.querySelector(".leaflet-tile-loaded")) tilesUnavailable();
         }, 8_000);
         tiles.addTo(instance);
+        instance.fitBounds(latLngBounds(places.map(({ lat, lon }) => [lat, lon])), { padding: [28, 28], maxZoom: 15 });
 
         for (const place of places) {
             const pin = divIcon({
@@ -53,7 +54,6 @@ export default function PlacesMap({ places, selected, onSelect, onTilesUnavailab
             item.on("click", () => select(place.id));
             activeMarkers.set(place.id, item);
         }
-        instance.fitBounds(latLngBounds(places.map(({ lat, lon }) => [lat, lon])), { padding: [28, 28], maxZoom: 15 });
         const resizeObserver = new ResizeObserver(() => instance.invalidateSize({ pan: false }));
         resizeObserver.observe(container);
 
