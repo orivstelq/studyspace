@@ -45,10 +45,11 @@
   },
   "overrides": {
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "11.0.1"
+      "minimatch": "11.0.8"
     },
     "@prisma/config": {
       "effect": "3.22.1"
-    }
+    },
+    "cross-spawn": "7.1.2"
   }
 }
