@@ -2,7 +2,7 @@
 
 Status: reviewed operator procedure; not yet rehearsed end to end against a production Auth0 tenant and database
 
-Public contact: [sidstelq11@gmail.com](mailto:sidstelq11@gmail.com)
+Intake status: A dedicated privacy request channel has not been designated. Before enabling public accounts, publish an operator-controlled inbox or form, assign someone to monitor it, and rehearse the verification and response procedure below.
 
 StudySpace does not expose self-service account deletion. Email can be a request channel, but possession of an email address or knowledge of a display name is not enough to authorize account access or deletion. This procedure is the minimum manual bridge for access, correction, and deletion requests while the authenticated deletion workflow is deferred.
 
@@ -50,6 +50,6 @@ No reviewed export tool exists yet. Until one is implemented and tested, access 
 
 ## Launch decision
 
-The channel and procedure are documented, but the export tool, recent reauthentication, provider-deletion rehearsal, completion operation, case-record retention, response deadline, backup replay, and first end-to-end test are incomplete. This is not yet an operationally verified deletion service. Real public accounts remain a **NO-GO** until the owner resolves those gates and approves the US age-18 scope with qualified advice where needed.
+The procedure is documented. Intake, the export tool, recent reauthentication, provider-deletion rehearsal, completion operation, case-record retention, response deadline, backup replay, and first end-to-end test are incomplete. This is not yet an operationally verified deletion service. Real public accounts remain a **NO-GO** until the owner resolves those gates and approves the US age-18 scope with qualified advice where needed.
 
 Official references used for the operator decision: [EU GDPR Articles 12 and 17](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=oj%3AJOL_2016_119_R_0001), [UK ICO right-to-erasure guidance](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/individual-rights/right-to-erasure/), [California CPPA consumer-request guidance](https://cppa.ca.gov/faq), and [FTC COPPA guidance](https://www.ftc.gov/business-guidance/resources/complying-coppa-frequently-asked-questions).

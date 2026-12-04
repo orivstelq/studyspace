@@ -14,7 +14,7 @@ Account-wide deletion is not currently offered and is not advertised as a releas
 
 ## Features
 
-- Nationwide US city discovery with OpenStreetMap listings, category filters, and a Leaflet map
+- Nationwide US city discovery and optional nearby search with OpenStreetMap listings, category filters, a Leaflet map, and external directions
 - Responsive published directory with search, category and amenity filters
 - Published listing details with source and verification information
 - Auth0 sign-in, sign-out, revocable server-side sessions, and account identity display
@@ -94,7 +94,7 @@ The guarded Phase 17 staging procedure and moderator-grant checks are in [STAGIN
 
 ## Privacy and support
 
-The public privacy and terms routes describe implemented behavior and clearly label unresolved decisions. For support, moderation, privacy, or account-data questions, contact [sidstelq11@gmail.com](mailto:sidstelq11@gmail.com).
+The public Privacy and Terms pages describe current behavior. Public account availability is gated by the [account-data request procedure](docs/DATA_REQUESTS.md).
 
 Please report security issues privately using [SECURITY.md](SECURITY.md), not in a public issue.
 

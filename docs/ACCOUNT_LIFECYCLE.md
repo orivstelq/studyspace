@@ -2,7 +2,7 @@
 
 Status: Phase 17 database foundation implemented and rehearsed; no user-facing or cloud deletion workflow
 
-Public support and privacy contact: [sidstelq11@gmail.com](mailto:sidstelq11@gmail.com).
+Privacy request intake remains a launch gate. See [the manual request procedure](DATA_REQUESTS.md).
 
 The Phase 17 expand migrations, authorization hardening, owner-only repository operations, and bounded retention-cleanup function implement the database foundation. The five expand migrations are applied to the parent staging database, where all 15 migration checksums, runtime grants, RLS, and database security checks passed on 2026-11-10. There is still no account-deletion route, button, dedicated lifecycle login, Auth0 Management API integration, provider-completion worker, or active lifecycle cleanup schedule. The approved dispositions below remain engineering requirements, not a public claim that deletion is available.
 

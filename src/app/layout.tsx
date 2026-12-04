@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     template: "%s | StudySpace",
   },
   description:
-    "Discover study-friendly places, compare useful amenities, and find a space that fits the way you work.",
+    "Find libraries, cafés, and coworking spaces near you or across US cities.",
   applicationName: "StudySpace",
 };
 

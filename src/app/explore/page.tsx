@@ -56,24 +56,24 @@ function SearchUnavailable({ message }: { message: string }) {
 
 export default function ExplorePage({ searchParams }: PageProps<"/explore">) {
     return (
-        <main id="main-content" className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-12">
-            <div className="mb-7 max-w-2xl">
-                <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Find a space that fits.</h1>
-                <p className="mt-3 max-w-xl leading-7 text-muted">
-                    Discover libraries, cafés, and coworking spaces near a US city or browse the StudySpace directory.
+        <main id="main-content" className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
+            <div className="mb-5 max-w-2xl">
+                <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Explore study spaces</h1>
+                <p className="mt-2 max-w-xl text-[15px] leading-6 text-muted">
+                    Find libraries, cafés, and coworking spaces near a US city or your current location.
                 </p>
             </div>
 
             <CityExplorer />
 
-            <section id="published-directory" aria-labelledby="published-heading" className="mt-12 scroll-mt-6 border-t border-clay/80 pt-7">
+            <section id="published-directory" aria-labelledby="published-heading" className="mt-8 scroll-mt-6 border-t border-clay pt-6">
                 <h2 id="published-heading" className="text-2xl font-semibold tracking-tight sm:text-3xl">StudySpace directory</h2>
-                <p className="mt-1 mb-5 text-sm text-muted">Published study spaces in San Marcos, Texas.</p>
+                <p className="mt-1 mb-5 text-sm text-muted">Published listings in San Marcos, Texas, with available source and amenity details.</p>
                 <Suspense
                     fallback={
                         <div
                             role="status"
-                            className="rounded-2xl border border-clay bg-white p-8 text-muted"
+                            className="rounded-lg border border-clay bg-white p-4 text-muted"
                         >
                             Loading study spaces…
                         </div>
